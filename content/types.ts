@@ -26,7 +26,7 @@ export interface Profile {
   lead: string;
   bio: string[];
   portrait: Portrait;
-  /** Email, GitHub, LinkedIn and CV, in display order. */
+  /** Email, GitHub and LinkedIn, in display order. */
   contact: Link[];
 }
 

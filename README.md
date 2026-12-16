@@ -63,7 +63,6 @@ components/
   Section.tsx, DatedList.tsx, ProjectLinks.tsx, Rich.tsx   # Shared pieces
   SiteHeader.tsx, SiteFooter.tsx
 public/
-  resume.pdf           # CV linked from the page
   images/portrait.jpg  # Portrait
 ```
 

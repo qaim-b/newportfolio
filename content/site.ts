@@ -28,12 +28,11 @@ export const site: Site = {
   url: 'https://qaimbaaden.com',
   title: 'Qaim Baaden',
   description:
-    'Qaim Baaden writes software for robots that work with people. Master’s student at the University of Tokyo, finishing September 2027. Projects, experience and CV.',
+    'Qaim Baaden writes software for robots that work with people. Master’s student at the University of Tokyo, finishing September 2027. Projects and experience.',
   lastUpdated: 'December 2026',
   nav: [
     { label: 'Projects', href: '#projects' },
     { label: 'Experience', href: '#experience' },
-    { label: 'CV (PDF)', href: '/resume.pdf' },
   ],
 };
 
@@ -55,7 +54,6 @@ export const profile: Profile = {
     { label: 'qaimbaaden@gmail.com', href: 'mailto:qaimbaaden@gmail.com' },
     { label: 'GitHub', href: 'https://github.com/qaim-b' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/qaimbaaden/' },
-    { label: 'CV (PDF)', href: '/resume.pdf' },
   ],
 };
 
