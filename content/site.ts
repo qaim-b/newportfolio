@@ -156,7 +156,7 @@ export const projects: Project[] = [
     status: 'in-progress',
     tier: 'featured',
     summary:
-      'A simulated UR5e arm in MuJoCo that picks grocery items off a kitchen shelf. I’m writing the kinematics, collision checking, motion planning, time-optimal trajectories, dynamics and control myself, from scratch, along with a 3D viewer that runs in the browser so you can watch the arm work.',
+      'A simulated UR5e arm in MuJoCo that picks grocery items off a kitchen shelf. The kinematics, collision checking, motion planning, time-optimal trajectories, dynamics and control are written from scratch, without robotics libraries, and a 3D viewer runs in the browser so you can watch the arm work.',
     stack: 'C++20, MuJoCo',
     links: [],
   },
