@@ -1,15 +1,21 @@
-import Hero from '@/components/Hero'
-import About from '@/components/About'
+import BuildingNow from '@/components/BuildingNow'
+import Education from '@/components/Education'
+import Experience from '@/components/Experience'
+import Intro from '@/components/Intro'
+import News from '@/components/News'
 import Projects from '@/components/Projects'
-import Contact from '@/components/Contact'
+import Skills from '@/components/Skills'
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <Hero />
-      <About />
+    <>
+      <Intro />
+      <News />
       <Projects />
-      <Contact />
-    </main>
+      <BuildingNow />
+      <Experience />
+      <Education />
+      <Skills />
+    </>
   )
 }
