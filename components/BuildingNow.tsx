@@ -18,7 +18,7 @@ export default function BuildingNow() {
         <p>{buildingNowIntro}</p>
         <ul role="list" className="flex flex-col gap-5">
           {current.map((project) => (
-            <li key={project.name} className="flex flex-col gap-1">
+            <li key={project.name} className="flex flex-col gap-2">
               <p>
                 <strong>{project.name}.</strong> {project.summary}
               </p>

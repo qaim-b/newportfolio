@@ -29,7 +29,7 @@ export default function Intro() {
         >
           {profile.name}
         </h1>
-        <p className="text-[22px] leading-[1.45] text-navy">{profile.lead}</p>
+        <p className="text-[20px] leading-[1.45] text-navy sm:text-[22px]">{profile.lead}</p>
         {profile.bio.map((paragraph) => (
           <p key={paragraph.slice(0, 24)}>{paragraph}</p>
         ))}
