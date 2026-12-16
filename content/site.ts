@@ -25,7 +25,7 @@ import type {
  */
 
 export const site: Site = {
-  url: 'https://qaimbaaden.vercel.app',
+  url: 'https://qaimbaaden.com',
   title: 'Qaim Baaden',
   description:
     'Qaim Baaden writes software for robots that work with people. Master’s student at the University of Tokyo, finishing September 2027. Projects, experience and CV.',
