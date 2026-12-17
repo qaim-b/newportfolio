@@ -31,16 +31,21 @@ export const site: Site = {
     'Qaim Baaden writes software for robots that work with people. Master’s student at the University of Tokyo, finishing September 2027. Projects and experience.',
   nav: [
     { label: 'Projects', href: '/#projects' },
+    { label: 'Building now', href: '/#building-now' },
+    { label: 'News', href: '/#news' },
     { label: 'Experience', href: '/#experience' },
+    { label: 'Education', href: '/#education' },
+    { label: 'Extracurricular', href: '/#extracurricular' },
+    { label: 'Skills', href: '/#skills' },
   ],
 };
 
 export const profile: Profile = {
   name: 'Qaim Baaden',
-  lead: 'I write software for robots that work with people: robots that sense how someone feels, remember what was said, and respond in real time.',
+  lead: 'I write software for robots that work with people: robots that notice how someone feels, remember what you told them, and answer in real time.',
   bio: [
-    'I’m a Master’s student at the University of Tokyo on a MEXT scholarship, and I work in GVLab there as a robotics research assistant. Before GVLab I was a research intern at DOLY Lab, Shibaura Institute of Technology. I did my bachelor’s in software engineering at Universiti Malaya, and I grew up between Malaysia, Oman and Kazakhstan.',
-    'I finish in September 2027. I’m looking for robotics software roles in Tokyo and Malaysia from October 2027, and internships before then. I work in English.',
+    'These days I’m in Tokyo, doing a Master’s at the University of Tokyo on a MEXT scholarship and working as a robotics research assistant in GVLab. Before that I was a research intern at DOLY Lab, Shibaura Institute of Technology. I studied software engineering at Universiti Malaya, and I grew up moving between Malaysia, Oman and Kazakhstan.',
+    'I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and before then, internships. I’m looking for teams that work in English.',
   ],
   portraits: [
     {
@@ -616,13 +621,6 @@ export const projects: Project[] = [
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/SpeechEmo_Recognition_System' }],
   },
   {
-    name: 'Osidori',
-    status: 'shipped',
-    tier: 'smaller',
-    summary: 'A finance tracker for couples or one person, in Flutter with a PostgreSQL back end.',
-    links: [{ label: 'Code', href: 'https://github.com/qaim-b/osidori2.0' }],
-  },
-  {
     name: 'Mini Mercari',
     status: 'shipped',
     tier: 'smaller',
@@ -859,7 +857,7 @@ export const skills: SkillArea[] = [
   {
     area: 'Robotics',
     text: [
-      'ROS2 and Linux (DOLY Lab), human–robot interaction (the ',
+      'ROS2 and Linux, human–robot interaction (the ',
       { text: 'companion robot', href: '/projects/turtlebot-companion' },
       ', ',
       { text: 'Pepper', href: '/projects/pepper-teleoperation' },
