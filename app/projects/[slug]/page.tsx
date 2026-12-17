@@ -143,7 +143,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </Section>
       ) : null}
 
-      <Section id="learned" title={page.learned ? 'What I learned' : 'Skills used'}>
+      <Section id="learned" title={page.learned ? 'Lessons' : 'Skills used'}>
         <div className="flex max-w-measure flex-col gap-4">
           {page.learned ? <Paragraphs text={page.learned} /> : null}
           {page.learned ? (
