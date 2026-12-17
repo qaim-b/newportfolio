@@ -118,6 +118,13 @@ export interface DatedEntry {
   description?: string;
 }
 
+/** A role under Experience: "Role, organisation" as the title. Parts of the description may be links. */
+export interface ExperienceEntry {
+  period: string;
+  title: string;
+  description?: RichText;
+}
+
 export interface Paper {
   year: string;
   title: string;

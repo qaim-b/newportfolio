@@ -1,5 +1,6 @@
 import { experience } from '@/content/site';
 import DatedList, { Entry } from './DatedList';
+import Rich from './Rich';
 import Section from './Section';
 
 export default function Experience() {
@@ -7,9 +8,11 @@ export default function Experience() {
     <Section id="experience" title="Experience">
       <DatedList
         rows={experience.map((job) => ({
-          key: job.title,
+          key: `${job.period}-${job.title}`,
           label: job.period,
-          content: <Entry title={job.title}>{job.description}</Entry>,
+          content: (
+            <Entry title={job.title}>{job.description ? <Rich text={job.description} /> : null}</Entry>
+          ),
         }))}
       />
     </Section>

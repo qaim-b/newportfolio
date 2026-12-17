@@ -1,5 +1,6 @@
 import type {
   DatedEntry,
+  ExperienceEntry,
   NewsItem,
   Paper,
   Profile,
@@ -22,6 +23,7 @@ import type {
  * - Education: one line on the thesis (append to the Master's description).
  * - Papers: title, authors, year, venue, and any talks, posters or awards.
  * - Photos for the other four main projects (`image` on each project).
+ * - Experience: a line for each role marked TODO(owner) below.
  */
 
 export const site: Site = {
@@ -40,8 +42,8 @@ export const profile: Profile = {
   name: 'Qaim Baaden',
   lead: 'I write software for robots that work with people: robots that sense how someone feels, remember what was said, and respond in real time.',
   bio: [
-    'I’m a Master’s student in GVLab at the University of Tokyo on a MEXT scholarship, and a research intern at DOLY Lab, Shibaura Institute of Technology, where I work on emotion-aware robots with ROS2. Before Tokyo I studied software engineering at Universiti Malaya, and I grew up between Malaysia, Oman and Kazakhstan.',
-    'I finish in September 2027. I’m looking for robotics software roles in Tokyo from October 2027, and internships before then. I work in English.',
+    'I’m a Master’s student at the University of Tokyo on a MEXT scholarship, and I work in GVLab there as a robotics research assistant. Before GVLab I was a research intern at DOLY Lab, Shibaura Institute of Technology. I did my bachelor’s in software engineering at Universiti Malaya, and I grew up between Malaysia, Oman and Kazakhstan.',
+    'I finish in September 2027. I’m looking for robotics software roles in Tokyo and Malaysia from October 2027, and internships before then. I work in English.',
   ],
   portrait: {
     src: '/images/portrait.jpg',
@@ -214,23 +216,84 @@ export const projects: Project[] = [
 export const buildingNowIntro =
   'Two projects I’m in the middle of. They aren’t finished, so there’s no code to link or results to report yet.';
 
-export const experience: DatedEntry[] = [
+/** Current roles first, then past roles, newest first. */
+export const experience: ExperienceEntry[] = [
+  // TODO(owner): add a line
   {
-    period: 'Feb 2025 – now',
-    title: 'Research intern, DOLY Lab, Shibaura Institute of Technology, Tokyo',
-    description:
-      'Emotion-aware robotics. I build real-time systems on Linux and ROS2 that combine sensor processing, ML inference and automated responses. I redesigned a legacy ML pipeline around asynchronous processing and GPU inference, cutting latency from over 200ms to under 50ms. The code is under NDA, so I can talk about it but not share it.',
+    period: 'Oct 2026 – now',
+    title: 'Digital strategy consultant, JAPI (Japan Alumni Network)',
+    description: ['Before this I was JAPI’s product and solutions engineer; that role is further down.'],
   },
+  // TODO(owner): add a line
+  {
+    period: 'Oct 2026 – now',
+    title: 'Student consultant, Oki Electric',
+  },
+  {
+    period: 'Mar 2026 – now',
+    title: 'Sustainability analyst (data and engineering), Longevity Partners',
+    description: [
+      'I’ve built data pipelines, benchmarking models and dashboards for global real estate portfolios, including those of Goldman Sachs, Aberdeen and PAG. I also automated reporting and the quality checks on large asset datasets.',
+    ],
+  },
+  // TODO(owner): add a line
+  {
+    period: 'Jun 2026 – now',
+    title: 'Brand strategy ambassador, MEXT Scholars Association',
+  },
+  {
+    period: 'Oct 2025 – now',
+    title: 'Graduate research assistant (robotics), GVLab, University of Tokyo',
+    description: [
+      'My research is on human–robot interaction. For Pepper I wrote the teleoperation tool listed under ',
+      { text: 'Projects', href: '#projects' },
+      ', which drives the robot’s arm from a game controller. Alongside that I work on real-time sensing and response systems.',
+    ],
+  },
+  {
+    period: 'Mar – Oct 2026',
+    title: 'Product and solutions engineer, JAPI (Japan Alumni Network)',
+    description: [
+      'In practice I was the only developer on ',
+      { text: 'JAPI’s career platform', href: 'https://ja-network.com/' },
+      ' for international students in Japan, so I built the product by myself: backend, frontend, data and deployment. It grew to 1,000 users, 250 applications and 25 paying customers.',
+    ],
+  },
+  {
+    period: 'Apr – Jun 2025',
+    title: 'Associate consultant, 180 Degrees Consulting',
+    description: [
+      'On client projects I built the engineering and data approach. I’d take an ambiguous problem and break it into workstreams we could measure, then model the options and test assumptions with data before presenting recommendations. The work supported a JPY 15M pipeline.',
+    ],
+  },
+  {
+    period: 'Feb – Aug 2025',
+    title: 'Research intern, DOLY Lab, Shibaura Institute of Technology',
+    description: [
+      'I worked on emotion-aware robots, using ROS2 on Linux. My part was the sensor processing and ML inference, where I cut latency from over 200 ms to under 50 ms. The code is under NDA, so I can talk about it but not share it.',
+    ],
+  },
+  // TODO(owner): add a line
+  {
+    period: 'Jul – Sep 2024',
+    title: 'Data analyst, Universiti Malaya',
+  },
+  // TODO(owner): add a line
   {
     period: 'Apr – Jul 2024',
-    title: 'Robotics tutor (part-time), EDU360 Academy, Kuala Lumpur',
-    description: 'Taught programming fundamentals, sensor integration, control logic and problem-solving.',
+    title: 'Robotics tutor, EDU360 Academy',
+  },
+  // TODO(owner): add a line
+  {
+    period: 'Sep – Nov 2023',
+    title: 'Software engineer, Cempaka Schools',
   },
   {
-    period: 'Sep – Dec 2023',
-    title: 'Software developer intern, Schoolscans CTIE, Kuala Lumpur',
-    description:
-      'Built the full-stack website for Cempaka International School with React and Laravel, serving hundreds of concurrent users.',
+    period: 'Jul – Aug 2023',
+    title: 'Intern, Sony',
+    description: [
+      'This was product and data analysis for Xperia. I went through product and user data, built structured comparisons and looked for patterns in large datasets. Then I turned the findings into recommendations and presented the technical results to a non-technical audience.',
+    ],
   },
 ];
 
