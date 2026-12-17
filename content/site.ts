@@ -15,14 +15,12 @@ import type {
  * Still to fill in. Nothing below is on the page until you add it:
  * - News: the month Listen Popup was released (add a news item with a link).
  * - News: the MJAA paper (title, accepted or presented, month).
- * - Turtlebot: `role` (solo, or your part in the team), `result` (one
- *   measured result), and a 60-second video as a link labelled "Video".
- * - Listen Popup: `users` (downloads or active users).
+ * - Project pages: each TODO(owner) in `projects` names what its page is
+ *   missing (role, result, photo, goal, what you learned, timeline).
  * - Empty Room Test: `result` (the break-even error rate), `paper`
  *   ("Title, MJAA year"), and a link labelled "Paper".
  * - Education: one line on the thesis (append to the Master's description).
  * - Papers: title, authors, year, venue, and any talks, posters or awards.
- * - Photos for the other four main projects (`image` on each project).
  * - Experience: a line for each role marked TODO(owner) below.
  */
 
@@ -73,6 +71,7 @@ export const news: NewsItem[] = [
 /**
  * Shipped projects show under Projects; in-progress ones under Building now.
  * Featured projects with a `page` get their own page at /projects/<slug>.
+ * The MIT guide asks for three or four main projects, so four are featured.
  */
 export const projects: Project[] = [
   {
@@ -243,9 +242,32 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'featured',
     summary:
-      'Built for care homes, where residents often go without supportive conversation. The robot estimates mood from heart-rate variability (pNN50), recalls earlier chats from a memory database, replies through Gemini with speech in and out, shows its mood on a face display, and logs each session to a dashboard for research.',
+      'A companion robot for care homes, where residents often go without supportive conversation. It reads mood from heart rate, remembers earlier chats and talks back through Gemini.',
     stack: 'Python, Turtlebot3, pulse sensor, Gemini API, speech-to-text and text-to-speech',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/ElderlyTurtlebotCompanions' }],
+    // TODO(owner): `role` (solo, or your part in the team), `result` (one measured result),
+    // and a 60-second video as a link labelled "Video". A photo of the robot as `image`.
+    page: {
+      slug: 'turtlebot-companion',
+      // TODO(owner): `learned` (what the project taught you) and `goal` (team size, timeline,
+      // and whether it was tried in a care home or only in the lab).
+      skills: [
+        'Python on a Turtlebot3',
+        'Heart-rate variability (pNN50) from a pulse sensor',
+        'Replies from an LLM through the Gemini API',
+        'Speech-to-text and text-to-speech',
+      ],
+      details: {
+        heading: 'How it works',
+        list: [
+          'A pulse sensor gives the heart-rate variability, and the robot turns pNN50 into a mood estimate.',
+          'Earlier chats are kept in a memory database, so the robot can bring them back up.',
+          'Gemini writes the reply. Speech-to-text listens, and text-to-speech answers.',
+          'A face display shows the robot’s mood.',
+          'Each session is logged to a dashboard for research.',
+        ],
+      },
+    },
   },
   {
     name: 'Pepper teleoperation',
@@ -253,9 +275,31 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'featured',
     summary:
-      'A teleoperation tool for Pepper’s right arm. One button locks the current pose and squeezes, the trigger places the arm on a table elbow-first, and a low-speed mode keeps motion safe around people. Keyboard hotkeys do the same without a controller.',
+      'A teleoperation tool that drives Pepper’s right arm from a game controller, with a low-speed mode that keeps the motion safe around people.',
+    role: 'I wrote it in GVLab at the University of Tokyo, where my research is on human–robot interaction.',
     stack: 'Python, Pepper SDK, Xbox controller input',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/touch_GVLab' }],
+    // TODO(owner): a photo or short clip of Pepper's arm being driven, as `image` or `video`,
+    // and a `result` (what it has been used for in the lab so far).
+    page: {
+      slug: 'pepper-teleoperation',
+      // TODO(owner): `goal` (why the lab needed the tool, who uses it, timeline) and
+      // `learned` (what working with Pepper taught you).
+      skills: [
+        'Python and the Pepper SDK',
+        'Game-controller and keyboard input',
+        'Teleoperation that stays safe around people',
+        'Working with a real humanoid robot in a research lab',
+      ],
+      details: {
+        heading: 'What the controls do',
+        list: [
+          'One button locks the arm’s current pose and squeezes.',
+          'The trigger places the arm on a table, elbow first.',
+          'Keyboard hotkeys do the same without a controller.',
+        ],
+      },
+    },
   },
   {
     name: 'Listen Popup',
@@ -263,20 +307,43 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'featured',
     summary:
-      'Captions both sides of a call as chat bubbles, word by word, using whisper.cpp on your own machine. One key copies the conversation as Them and Me lines. Released for Windows 10/11 and Apple-silicon Macs with no account, API key or cloud, and the speech model is checked against a fixed checksum when it downloads.',
+      'A desktop app that captions both sides of a call while you talk. The speech recognition runs on your own machine with whisper.cpp, so it needs no account, API key or cloud.',
     stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
     links: [
       { label: 'Code', href: 'https://github.com/qaim-b/listen-popup' },
       { label: 'Download', href: 'https://github.com/qaim-b/listen-popup/releases/latest' },
     ],
+    // TODO(owner): `users` (downloads or active users), `role`, and a screenshot of the
+    // caption window as `image`.
+    page: {
+      slug: 'listen-popup',
+      // TODO(owner): `goal` (why you built it and for whom, timeline) and `learned`.
+      skills: [
+        'JavaScript desktop app',
+        'Speech recognition on the device with whisper.cpp',
+        'Installers for Windows and macOS',
+        'Checksum-verified model download',
+      ],
+      details: {
+        heading: 'What it does',
+        list: [
+          'Shows both sides of the call as chat bubbles, word by word.',
+          'One key copies the conversation as Them and Me lines.',
+          'Checks the speech model against a fixed checksum when it downloads.',
+          'Released for Windows 10/11 and Apple-silicon Macs.',
+        ],
+      },
+    },
   },
   {
     name: 'The Empty Room Test',
+    // Kept as a smaller project: the guide asks for three or four main ones.
+    // To make it a main project again, set tier: 'featured' and add a `page`.
     title: 'The Empty Room Test: how wrong can an occupancy model be before a timetable wins?',
     status: 'shipped',
-    tier: 'featured',
+    tier: 'smaller',
     summary:
-      'A reproducible decision analysis on the public UCI Occupancy Detection data. I trained a Random Forest on a chronological 70/30 split, added errors in seeded sweeps, and compared three ways to run a room: a fixed daily schedule, always following the model, and falling back to the schedule when the model is unsure.',
+      'A reproducible decision analysis on the public UCI Occupancy Detection data: how wrong can an occupancy model be before a fixed timetable runs a room better?',
     stack: 'Python, scikit-learn',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/lightedup-rooms' }],
   },
@@ -439,7 +506,11 @@ export const skills: SkillArea[] = [
   {
     area: 'Robotics',
     text: [
-      'ROS2 and Linux (DOLY Lab), human–robot interaction (the companion robot, Pepper), sensor processing. Learning now, through the ',
+      'ROS2 and Linux (DOLY Lab), human–robot interaction (the ',
+      { text: 'companion robot', href: '/projects/turtlebot-companion' },
+      ', ',
+      { text: 'Pepper', href: '/projects/pepper-teleoperation' },
+      '), sensor processing. Learning now, through the ',
       { text: 'arm project', href: '/projects/arm-motion-control' },
       ' and the server under ',
       { text: 'Building now', href: '#building-now' },
@@ -448,7 +519,11 @@ export const skills: SkillArea[] = [
   },
   {
     area: 'Software',
-    text: ['JavaScript, Flutter, Python back ends with FastAPI, desktop releases.'],
+    text: [
+      'JavaScript, Flutter, Python back ends with FastAPI, ',
+      { text: 'desktop releases', href: '/projects/listen-popup' },
+      '.',
+    ],
   },
   {
     area: 'ML',
