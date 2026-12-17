@@ -46,10 +46,13 @@ export interface NewsItem {
 }
 
 /**
- * `in-progress` projects are listed under "Building now".
- * Change to `shipped` (and add links) to move one up into Projects.
+ * Where a project is listed:
+ * - `shipped`: under Projects.
+ * - `in-progress`: under "Building now", with its links. Released projects
+ *   that are still being improved count as in progress too.
+ * - `planned`: under "Next" in "Building now". Not started, so no links or page.
  */
-export type ProjectStatus = 'in-progress' | 'shipped';
+export type ProjectStatus = 'shipped' | 'in-progress' | 'planned';
 
 export interface ProjectImage {
   src: string;
@@ -178,7 +181,7 @@ export interface Project {
   users?: string;
   /** Rendered as "Paper: …", e.g. "Title, MJAA 2026". */
   paper?: string;
-  /** The project's own page. Featured projects with one link to it from the home page. */
+  /** The project's own page. Projects with one link to it from the home page. Not for `planned` ones. */
   page?: ProjectPage;
 }
 

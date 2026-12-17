@@ -94,6 +94,11 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const { page } = project;
   const facts = factLine(project);
   const others = projectsWithPages().filter((p) => p !== project);
+  // The home-page section the project is listed in.
+  const listedIn =
+    project.status === 'shipped'
+      ? { label: 'Projects', href: '/#projects' }
+      : { label: 'Building now', href: '/#building-now' };
 
   return (
     <article>
@@ -101,7 +106,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <p className="text-[15px] text-muted">
           <a href="/">{site.title}</a>
           {' / '}
-          <a href="/#projects">Projects</a>
+          <a href={listedIn.href}>{listedIn.label}</a>
         </p>
         <h1 className="max-w-[860px] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.18] tracking-[-0.015em] text-navy">
           {project.title ?? project.name}

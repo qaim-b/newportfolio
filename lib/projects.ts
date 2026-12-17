@@ -1,13 +1,16 @@
 import { projects } from '@/content/site';
-import type { Project, ProjectPage } from '@/content/types';
+import type { Link, Project, ProjectPage } from '@/content/types';
 
 export type ProjectWithPage = Project & { page: ProjectPage };
 
-/** Shipped projects that have their own page, in the order they are listed. */
+/** A project gets its own page when it has a `page` and has been started. */
+export function hasPage(project: Project): project is ProjectWithPage {
+  return project.page !== undefined && project.status !== 'planned';
+}
+
+/** Projects that have their own page, in the order they are listed. */
 export function projectsWithPages(): ProjectWithPage[] {
-  return projects.filter(
-    (p): p is ProjectWithPage => p.status === 'shipped' && p.page !== undefined,
-  );
+  return projects.filter(hasPage);
 }
 
 export function findProject(slug: string): ProjectWithPage | undefined {
@@ -16,6 +19,12 @@ export function findProject(slug: string): ProjectWithPage | undefined {
 
 export function projectPath(project: ProjectWithPage): string {
   return `/projects/${project.page.slug}`;
+}
+
+/** The project's own links, with its page first when it has one. */
+export function entryLinks(project: Project): Link[] {
+  if (!hasPage(project)) return project.links;
+  return [{ label: 'Project page', href: projectPath(project) }, ...project.links];
 }
 
 function withoutFinalStop(text: string) {

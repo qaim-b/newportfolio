@@ -31,14 +31,17 @@ npm run lint
 Everything the page says is in `content/site.ts`; the shapes are in
 `content/types.ts`. Components only render it.
 
-- **Projects**: each has a `status`. `in-progress` projects appear under
-  Building now; set `status: 'shipped'` and add `links` to move one up into
-  Projects. `tier` chooses a full entry (`featured`) or a one-liner (`smaller`).
+- **Projects**: each has a `status`. `shipped` projects appear under
+  Projects, in the order they are listed. `in-progress` ones (released ones
+  still being improved included) appear under Building now with their links,
+  and `planned` ones under "Next" there, with no links or page. `tier` chooses
+  a full entry (`featured`) or a one-liner (`smaller`) under Projects.
 - **Project facts**: `role` is shown as written (for example "Solo
   project."). `users`, `result` and `paper` follow it as "Users: …",
   "Result: …" and "Paper: …" once filled in.
-- **Project pages**: a shipped project with a `page` gets its own page at
-  `/projects/<page.slug>`, and its title on the home page links there. The
+- **Project pages**: a shipped or in-progress project with a `page` gets its
+  own page at `/projects/<page.slug>`, and its entry on the home page links
+  there. The
   page shows, in order: the summary and facts, the video or photo, a table of
   targets against measured results (`targets`), what the project taught you
   (`learned`), the skills used (`skills`), the goal (`goal`), how it was

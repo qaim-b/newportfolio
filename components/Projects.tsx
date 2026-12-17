@@ -1,20 +1,10 @@
 import Image from 'next/image';
 import { projects } from '@/content/site';
-import type { Link, Project, ProjectVideo as Video } from '@/content/types';
-import { factLine, projectPath, type ProjectWithPage } from '@/lib/projects';
+import type { Project, ProjectVideo as Video } from '@/content/types';
+import { entryLinks, factLine, hasPage, projectPath } from '@/lib/projects';
 import ProjectLinks from './ProjectLinks';
 import ProjectVideo from './ProjectVideo';
 import Section from './Section';
-
-function hasPage(project: Project): project is ProjectWithPage {
-  return project.page !== undefined;
-}
-
-/** The project's own links, with its page first when it has one. */
-function entryLinks(project: Project): Link[] {
-  if (!hasPage(project)) return project.links;
-  return [{ label: 'Project page', href: projectPath(project) }, ...project.links];
-}
 
 /** The title links to the project's page when there is one. */
 function ProjectTitle({ project }: { project: Project }) {
