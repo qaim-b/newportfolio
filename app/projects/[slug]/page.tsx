@@ -180,6 +180,20 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </Section>
       ) : null}
 
+      {page.extension ? (
+        <Section id={page.extension.id} title={page.extension.heading}>
+          <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-6">
+              <div className="flex max-w-measure flex-col gap-4">
+                <Paragraphs text={page.extension.intro} />
+              </div>
+              {page.extension.video ? <ProjectVideo video={page.extension.video} /> : null}
+            </div>
+            {page.extension.parts.map((part) => <Step key={part.heading} step={part} />)}
+          </div>
+        </Section>
+      ) : null}
+
       {page.notDone ? (
         <Section id="not-done" title="Not done yet">
           <div className="flex max-w-measure flex-col gap-4">

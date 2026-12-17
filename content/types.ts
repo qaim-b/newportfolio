@@ -124,6 +124,22 @@ export interface ProjectStep {
 }
 
 /**
+ * A later part of the same project that has its own clip, results and story,
+ * e.g. the arm project run as a real-time server. Shown as one section after
+ * the details, at `#<id>`, with each part under its own subheading.
+ */
+export interface ProjectExtension {
+  /** The section's anchor, so other pages can link straight to it. */
+  id: string;
+  heading: string;
+  /** What this part is and how well it works, before the clip. */
+  intro: string[];
+  video?: ProjectVideo;
+  /** Results, how it works, lessons, limits: each a heading with text and an optional table. */
+  parts: ProjectStep[];
+}
+
+/**
  * A project's own page, at /projects/<slug>. Sections follow the MIT
  * Communication Lab's portfolio guide, top to bottom: the outcome (the
  * project's `summary`, role and results), what you learned and the skills
@@ -149,6 +165,8 @@ export interface ProjectPage {
     list?: string[];
     steps?: ProjectStep[];
   };
+  /** A later part of the project with its own clip and results, shown after the details. */
+  extension?: ProjectExtension;
   /** What isn't done yet, or what didn't work. */
   notDone?: string[];
 }

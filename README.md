@@ -45,9 +45,13 @@ Everything the page says is in `content/site.ts`; the shapes are in
   page shows, in order: the summary and facts, the video or photo, a table of
   targets against measured results (`targets`), what the project taught you
   (`learned`), the skills used (`skills`), the goal (`goal`), how it was
-  done (`details`, as a bullet `list` or as `steps`), and what is not done
-  yet (`notDone`). Leave out any part you don't have; only `slug` and
-  `skills` are required.
+  done (`details`, as a bullet `list` or as `steps`), a later part of the
+  project with its own clip and results (`extension`, shown as one section
+  at `#<id>`), and what is not done yet (`notDone`). Leave out any part you
+  don't have; only `slug` and `skills` are required.
+- **Old links**: the robot control server is now the `#robot-server`
+  section of the arm project's page. `next.config.js` redirects
+  `/projects/robot-control-server` there permanently.
 - **Figures and tables**: a step can carry a `figure` (an image in
   `public/projects/<name>/` with `alt` and `caption`) or a `table` (`head`,
   `rows`, optional `caption`). Figure `labels` put short call-outs on the
@@ -96,6 +100,7 @@ lib/
 public/
   images/portrait-*.jpg  # Intro photos, rotating every 30 s
   projects/arm/        # Arm project clip (WebM, MP4), poster and page figures
+  projects/rcs/        # Clip of the arm project run as a robot server
 ```
 
 ## Deployment

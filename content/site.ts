@@ -99,9 +99,9 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'featured',
     summary:
-      'A simulated UR5e arm takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. The run takes 41.5 s, and the tool stays within 1.88 mm of where it should be, on an arm with joint friction, sensor noise and a command delay that the controller doesn’t model. Kinematics, collision checking, RRT-Connect planning, TOPP-RA timing, rigid-body dynamics and computed-torque control are all written from scratch in C++20, without robotics libraries.',
+      'A simulated UR5e arm takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. The run takes 41.5 s, and the tool stays within 1.88 mm of where it should be, on an arm with joint friction, sensor noise and a command delay that the controller doesn’t model. Kinematics, collision checking, RRT-Connect planning, TOPP-RA timing, rigid-body dynamics and computed-torque control are all written from scratch in C++20, without robotics libraries. The same planner and controller also run as a 1 kHz server with a network API and an emergency stop.',
     role: 'Solo project.',
-    stack: 'C++20, Eigen, MuJoCo, Docker; the viewer in TypeScript and Three.js',
+    stack: 'C++20 on Linux, Eigen, MuJoCo, Docker; for the server, ZeroMQ and msgpack; the viewer in TypeScript and Three.js, fed live over WebSocket',
     links: [{ label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' }],
     video: {
       webm: '/projects/arm/arm-motion-control.webm',
@@ -138,14 +138,21 @@ export const projects: Project[] = [
         'Changing one part at a time paid off too. On the kitchen run, a new controller on its own removed most of the error, while faster timing on its own made it worse. So the controller is what removes the error, and the faster timing is what exposes it.',
       ],
       skills: [
-        'C++20 and Eigen, built in Docker, with 149 automated tests',
+        'C++20 and Eigen on Linux, built in Docker with gcc and clang: 149 automated tests for the arm, and ASan, UBSan and ThreadSanitizer runs for the server',
         'Forward and inverse kinematics for the UR5e, analytic and numeric',
         'Collision checking with capsule distance and GJK',
         'Motion planning with RRT-Connect to sets of goals, plus shortcutting',
         'Time-optimal trajectories with TOPP-RA, on a small linear-program solver of its own',
         'Rigid-body dynamics (RNEA, CRBA), checked against MuJoCo',
-        'Computed-torque control at 1 kHz, with the gain chosen from a sweep',
+        'Computed-torque control at 1 kHz, with the gain chosen from a sweep, tracking trajectory samples streamed to a real-time loop',
         'MuJoCo simulation, and a browser viewer in TypeScript and Three.js',
+        'A 1 kHz real-time loop: SCHED_FIFO, CPU pinning, locked memory, and a guard that aborts on any heap allocation inside it',
+        'Lock-free single-producer, single-consumer ring buffers and a seqlock',
+        'Shared memory between processes (shm_open, mmap), laid out like a fieldbus',
+        'A ZeroMQ API in msgpack, with safe retries and a BUSY reply instead of blocking, fuzzed with libFuzzer',
+        'A safety state machine with a heartbeat watchdog, a controlled stop and an emergency brake',
+        'A WebSocket server written from RFC 6455, feeding forward kinematics to the viewer',
+        'Prometheus metrics, and a binary log with a replay script',
       ],
       // TODO(owner): timeline (the months you started and finished) and one line on why you picked this project.
       goal: [
@@ -250,146 +257,86 @@ export const projects: Project[] = [
           },
         ],
       },
-      notDone: [
-        'The full run has been done on one seed so far, and the plan asks for ten. The controller is given each item’s true mass instead of estimating it from joint torques. There’s also no contact detection yet, either to let go of an item when it touches the shelf or to stop on an unexpected hit. Those are next.',
-      ],
-    },
-  },
-  // Every number in this entry comes from the robot-control-server repo, which is private,
-  // so there's no code link. The file each number is from is named next to it, as a path
-  // from that repo's root.
-  {
-    name: 'Robot control server',
-    title: 'Robot control server: the arm project run as a 1 kHz service, with a network API and safe stops',
-    status: 'shipped',
-    tier: 'featured',
-    // 19 of 20: docs/results/m5_summary.md ("jobs done": 9 / 10 and 10 / 10).
-    summary:
-      'The arm project’s planner and controller, run as a server the way a real robot controller runs. A client sends one job over the network and the simulated UR5e clears the kitchen counter, tracked at 1 kHz with computed torque, while the simulation runs as a separate process on the other end of shared memory. Over ten random kitchens, each run two ways, the whole job finished 19 times out of 20. The one failure came from the server’s own check for late control cycles, on a laptop that isn’t a real-time machine.',
-    role: 'Solo project.',
-    stack: 'C++20 on Linux, ZeroMQ, msgpack, MuJoCo, Docker; a WebSocket bridge to the arm project’s 3D viewer',
-    links: [],
-    // Recorded 2026-12-17 from the demo stack (docker/compose.yml, profile demo) through the
-    // hosted viewer's live mode. The stop time in the clip is from the state stream; the
-    // server's own log for that stop says a 36 ms brake from 1.31 rad/s.
-    video: {
-      webm: '/projects/rcs/robot-control-server.webm',
-      mp4: '/projects/rcs/robot-control-server.mp4',
-      poster: '/projects/rcs/robot-control-server-poster.jpg',
-      width: 1600,
-      height: 900,
-      caption:
-        'A recorded session at twice its real speed. The arm project’s browser viewer is connected live to the server, and each item is sent as a job from the Controller panel on the right. After the arm puts the porridge oats on the shelf, the emergency stop is pressed while the arm is moving back. The stream shows it at rest 40 ms later, and Reset clears the stop. The other five items then go on the shelves. The panel readings and the stop time in the corner come from the server’s state stream.',
-    },
-    page: {
-      slug: 'robot-control-server',
-      targets: {
-        intro:
-          'Each milestone in the plan had acceptance checks, and each check has a script whose output is saved with the code. These numbers are copied from those files. Every run so far was on a laptop, in Docker on WSL2, which isn’t a real-time kernel. That is why the last two rows are still open.',
-        table: {
-          head: ['Check', 'Target', 'Measured'],
-          rows: [
-            // docs/results/m3_summary.md, section 2 (kill the plant)
-            ['Kill the simulator process: the server faults', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
-            // docs/results/m3_summary.md, section 2 (kill the server)
-            ['Kill the server: the simulator brakes the arm', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
-            // docs/results/m3_summary.md, section 3 (writer process + reader processes)
-            ['Half-written messages read from shared memory: one writer process, two readers, 100 million messages', 'None', 'None in 110,531,714 reads'],
-            // docs/notes/M2-lock-free.md, "10⁸-operation stress"; docs/results/lockfree/stress_tsan.json
-            ['Lock-free queue and seqlock, 10⁸ operations each under ThreadSanitizer', 'No data race, nothing out of order or torn', 'None found'],
-            // docs/results/m4_fuzz.txt
-            ['Fuzzing the API’s message decoder with libFuzzer, ASan and UBSan', 'No crash', 'None in 717,778 inputs'],
-            // docs/results/m6_fault_injection.md
-            ['Fault-injection tests end in their documented state', 'All of them', '5 of 5'],
-            // docs/results/m7_logger.md, row rate_1khz_disk_cpu_stress
-            ['Binary log at 1 kHz, with the disk and CPUs under stress', 'No records dropped', '0 of 30,000 dropped'],
-            // docs/results/m5_summary.md; docs/notes/M5-job-pipeline.md, "Known gaps"
-            ['Whole kitchen job over the API, 10 random kitchens, each run two ways', 'All done, no late cycles', 'Not met: 19 of 20 done, and every run had late cycles'],
-            // Targets: PLAN.md, M1. Only WSL2 runs exist: docs/results/jitter/summary.md.
-            ['Wake-up latency on a real-time (PREEMPT_RT) kernel', 'Worst under 100 µs, 99.9% under 50 µs', 'Not measured yet'],
-          ],
+      // Every number in this section comes from the robot-control-server repo, which is
+      // private, so there's no code link. The file each number is from is named next to it,
+      // as a path from that repo's root.
+      extension: {
+        id: 'robot-server',
+        heading: 'Running it as a robot server',
+        intro: [
+          // 19 of 20: docs/results/m5_summary.md ("jobs done": 9 / 10 and 10 / 10).
+          'The same planner and controller also run as a server, the way a real robot controller runs. A client sends one job over the network and the simulated UR5e clears the kitchen counter, tracked at 1 kHz with computed torque, while the simulation runs as a separate process on the other end of shared memory. Over ten random kitchens, each run two ways, the whole job finished 19 times out of 20. The one failure came from the server’s own check for late control cycles, on a laptop that isn’t a real-time machine.',
+          'A real arm’s controller keeps its loop on time for as long as the robot is on, takes jobs from other programs, and has to stop the arm safely when whatever is on the other end goes quiet. The server is that controller, in its own repo, and it pulls in this project at a fixed commit. One rule came with it: the real-time loop never blocks. No heap allocation, lock, file or socket call, or unbounded work happens inside it, and tests enforce that.',
+        ],
+        // Recorded 2026-12-17 from the demo stack (docker/compose.yml, profile demo) through the
+        // hosted viewer's live mode. The stop time in the clip is from the state stream; the
+        // server's own log for that stop says a 36 ms brake from 1.31 rad/s.
+        video: {
+          webm: '/projects/rcs/robot-control-server.webm',
+          mp4: '/projects/rcs/robot-control-server.mp4',
+          poster: '/projects/rcs/robot-control-server-poster.jpg',
+          width: 1600,
+          height: 900,
+          caption:
+            'A recorded session at twice its real speed. The arm project’s browser viewer is connected live to the server, and each item is sent as a job from the Controller panel on the right. After the arm puts the porridge oats on the shelf, the emergency stop is pressed while the arm is moving back. The stream shows it at rest 40 ms later, and Reset clears the stop. The other five items then go on the shelves. The panel readings and the stop time in the corner come from the server’s state stream.',
         },
-      },
-      learned: [
-        // 1,834 trips: docs/results/m3_summary.md, "Link health" (plant-lost events, tolerance 1).
-        // 100 and 102 cycles: docs/notes/M5-job-pipeline.md, "Stale tolerance 100 on this VM".
-        'Several lessons were about the machine rather than the code. Every run here was on WSL2 in Docker, where the virtual machine sometimes stalls for tens of milliseconds. With the check for a dead simulator set to trip after one missed cycle, it tripped 1,834 times in a 60 s run with nothing wrong. Jobs needed a tolerance of 100 cycles on this machine, so a dead simulator now takes up to 102 cycles to notice instead of 3. Both numbers are written down, not just the better one.',
-        // 22 to 282 late cycles per job and 57.3 µs: docs/results/m5_summary.md.
-        // 34, 90 and 170 in 42 s, wake-ups up to 27 ms late: docs/results/m5_idle_baseline.txt.
-        'Before blaming the code for late cycles, measure the machine with nothing running. Every kitchen run had late cycles, 22 to 282 per job. The same processes with no job at all had 34, 90 and 170 in 42 s, from wake-ups up to 27 ms late, while the loop’s own work took at most 57.3 µs at the 99th percentile. So the late cycles come from the machine, and a claim of none has to wait for a real-time kernel.',
-        // 2.15 s: docs/results/m5_summary.md ("idle gaps per job", median 2.147 s without pipelining).
-        'It pays to check what a change buys and what it doesn’t. Preparing the next motion while the arm plays the current one cut the time the arm stood waiting from 2.15 s per job to none. It didn’t change the time from command to first motion, because both ways plan the whole job’s paths before the arm moves. Shortening that would need the arm project’s sequencer to hand over the first item’s plan early.',
-      ],
-      skills: [
-        'C++20 on Linux, built in Docker with gcc and clang, and tested under ASan, UBSan and ThreadSanitizer',
-        'A 1 kHz real-time loop: SCHED_FIFO, CPU pinning, locked memory, and a guard that aborts on any heap allocation inside it',
-        'Lock-free single-producer, single-consumer ring buffers and a seqlock',
-        'Shared memory between processes (shm_open, mmap), laid out like a fieldbus',
-        'A ZeroMQ API in msgpack, with safe retries and a BUSY reply instead of blocking, fuzzed with libFuzzer',
-        'A safety state machine with a heartbeat watchdog, a controlled stop and an emergency brake',
-        'Streaming 1 kHz trajectory samples to the loop and tracking them with computed torque',
-        'A WebSocket server written from RFC 6455, feeding forward kinematics to a browser viewer',
-        'Prometheus metrics, and a binary log with a replay script',
-      ],
-      // TODO(owner): timeline (the months you started and finished) and one line on why you picked this project.
-      goal: [
-        'The arm project plans and controls one kitchen run inside a single program. A real arm is run differently. Its controller keeps a 1 kHz loop on time for as long as the robot is on, takes jobs from other programs over the network, and has to stop the arm safely when whatever is on the other end goes quiet. The server is that controller, built around the arm project, which it pulls in at a fixed commit.',
-        'The arm is the same simulated UR5e in the same kitchen, run by MuJoCo in its own process, so the server talks to it the way it would talk to a robot over a fieldbus. Two rules came with the plan. The real-time loop never blocks: no heap allocation, lock, file or socket call, or unbounded work inside it, and tests enforce that. And every number in the docs comes from a script whose output is saved with the code, along with the machine and kernel it ran on.',
-      ],
-      details: {
-        heading: 'How it came together',
-        steps: [
+        parts: [
           {
-            heading: 'A loop that keeps time, and shows how well',
+            heading: 'The server’s results against its targets',
             text: [
-              'The control loop has its own thread at 1 kHz. It asks Linux for the real-time scheduler, a CPU of its own and memory locked in RAM, then wakes at absolute times. Inside the loop, a fixed histogram records how late each wake-up was without allocating anything. In debug and test builds any allocation on the loop’s thread aborts the process, so the rule against allocating is a test, not a promise.',
-              // 33.8 µs and 10.8 ms (10,835.9 µs): docs/results/jitter/summary.md, Idle row.
-              'On the laptop, the results show why a real-time kernel matters. With nothing else running, the median wake-up was 33.8 µs late, but the worst was 10.8 ms. The targets apply only on a PREEMPT_RT kernel, and that run hasn’t happened yet.',
+              'Each milestone in the server’s plan had acceptance checks, and each check has a script whose output is saved with the code. Every run so far was on a laptop, in Docker on WSL2, which isn’t a real-time kernel. That is why the last two rows are still open.',
             ],
+            table: {
+              head: ['Check', 'Target', 'Measured'],
+              rows: [
+                // docs/results/m3_summary.md, section 2 (kill the plant)
+                ['Kill the simulator process: the server faults', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+                // docs/results/m3_summary.md, section 2 (kill the server)
+                ['Kill the server: the simulator brakes the arm', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+                // docs/results/m3_summary.md, section 3 (writer process + reader processes)
+                ['Half-written messages read from shared memory: one writer process, two readers, 100 million messages', 'None', 'None in 110,531,714 reads'],
+                // docs/notes/M2-lock-free.md, "10⁸-operation stress"; docs/results/lockfree/stress_tsan.json
+                ['Lock-free queue and seqlock, 10⁸ operations each under ThreadSanitizer', 'No data race, nothing out of order or torn', 'None found'],
+                // docs/results/m4_fuzz.txt
+                ['Fuzzing the API’s message decoder with libFuzzer, ASan and UBSan', 'No crash', 'None in 717,778 inputs'],
+                // docs/results/m6_fault_injection.md
+                ['Fault-injection tests end in their documented state', 'All of them', '5 of 5'],
+                // docs/results/m7_logger.md, row rate_1khz_disk_cpu_stress
+                ['Binary log at 1 kHz, with the disk and CPUs under stress', 'No records dropped', '0 of 30,000 dropped'],
+                // docs/results/m5_summary.md; docs/notes/M5-job-pipeline.md, "Known gaps"
+                ['Whole kitchen job over the API, 10 random kitchens, each run two ways', 'All done, no late cycles', 'Not met: 19 of 20 done, and every run had late cycles'],
+                // Targets: PLAN.md, M1. Only WSL2 runs exist: docs/results/jitter/summary.md.
+                ['Wake-up latency on a real-time (PREEMPT_RT) kernel', 'Worst under 100 µs, 99.9% under 50 µs', 'Not measured yet'],
+              ],
+            },
           },
           {
-            heading: 'Handing data between threads without locks',
+            heading: 'A loop that never waits',
             text: [
-              'The loop can’t wait on a lock, but it has to take commands from the network side and publish the arm’s state back. A ring buffer with one producer and one consumer carries commands and trajectory samples in order, and says “full” at once instead of waiting. A seqlock carries the state: the loop rewrites it every cycle, and a reader that catches a write halfway through just copies again.',
+              'The control loop has its own thread at 1 kHz, with Linux’s real-time scheduler, a CPU of its own and memory locked in RAM. In debug and test builds, any heap allocation on that thread aborts the process, so the rule against allocating is a test and not a promise.',
               // 7.7 and 105: docs/results/lockfree/queue_compare.md.
-              // Negative control: docs/results/lockfree/tsan_negative_control.txt.
-              'Against a mutex and std::queue on the same messages, the ring moved 7.7 times as many per second, with a 99th-percentile latency 105 times lower. A copy of the ring with every acquire and release weakened to relaxed fails under ThreadSanitizer straight away, which shows the stress test can catch the bug it’s there for.',
+              'Commands and trajectory samples reach the loop through a ring buffer with one producer and one consumer, which says “full” at once instead of waiting. The arm’s state goes back out through a seqlock. Against a mutex and std::queue on the same messages, the ring moved 7.7 times as many per second, with a 99th-percentile latency 105 times lower.',
+              'The simulated arm steps MuJoCo at 1 kHz in a process of its own. It shares one block of memory with the server, laid out like the cyclic exchange of an industrial fieldbus. If the server dies, the simulator holds a brake, and if the simulator dies, the server faults.',
             ],
           },
           {
-            heading: 'The arm in a separate process',
-            text: [
-              'The simulated arm runs in its own process, stepping MuJoCo at 1 kHz. It shares one block of memory with the server, with a fixed layout like the cyclic exchange of an industrial fieldbus: commands one way, joint angles, speeds and a status word the other, each stamped with a sequence number. If the server dies, the simulator holds a brake. If the simulator dies, the server faults.',
-              // 20 trials, 3 cycles; 100 million messages, 110,531,714 reads: docs/results/m3_summary.md.
-              'Killing either side with SIGKILL was caught within 3 cycles in all 20 trials each way. In the stress run, a writer process sent 100 million messages while two reader processes made 110,531,714 reads, and none of them saw a half-written message.',
-            ],
-          },
-          {
-            heading: 'An API that answers instead of waiting',
+            heading: 'An API, and two ways to stop',
             text: [
               // 250 a second: docs/notes/M4-api.md, section 1.
-              'Clients talk to the server over ZeroMQ, in msgpack: requests and replies on one socket, and the arm’s state 250 times a second on another. A retry with the same request id is answered from a cache, so a lost reply never runs a job twice. When the job queue is full the answer is BUSY at once, and a subscriber that stops reading loses only its own messages.',
-              // 50 clients, 10,000 requests/s, 267 µs median, 2.98 ms p99: docs/results/m4_loadgen.csv, row getstate_10000.
-              'With 50 clients sending 10,000 requests a second, the median reply took 267 µs and the 99th percentile 2.98 ms, on the same shared laptop.',
               // The 2⁶⁴ bug: docs/notes/M4-api.md, "Fuzzing". 717,778 inputs: docs/results/m4_fuzz.txt.
-              'The fuzzer found one real bug on its first run. A reply holding exactly 2⁶⁴ went into the msgpack library, which packs whole-number doubles as integers, and its range check let 2⁶⁴ through to a conversion that is undefined behaviour. The fix was to write every float as a float64 in the project’s own encoder. The input is kept as a regression test, and the recorded run after the fix got through 717,778 inputs without a crash.',
-            ],
-          },
-          {
-            heading: 'Stopping the arm',
-            text: [
+              'Clients talk to the server over ZeroMQ, in msgpack, and get the arm’s state 250 times a second. A retry with the same request id is answered from a cache, so a lost reply never runs a job twice, and a full job queue gets BUSY back at once. The fuzzer found one real bug on its first run: a reply holding exactly 2⁶⁴ reached a conversion in the msgpack library that is undefined behaviour. The project’s own encoder now writes every float as a float64.',
               // Seven states, 100 ms heartbeat: docs/notes/M6-safety.md, "What it does".
-              'Every cycle, the controller is in one of seven states, and the moves between them come from a table with a unit test for each. If the client’s heartbeat stops for 100 ms while the arm moves, the server makes a controlled stop: each joint slows at its own rate so that they all stop together, in the direction they were moving. The emergency stop brakes instead, as hard as the torque limit allows. It skips every queue, as a counter that the next cycle reads, so a full queue can’t delay it.',
               // 315 ms vs 314.1 predicted, 93 ms vs 93.4: docs/results/m6_stop_table.md, 100% rows.
-              'At full speed, the controlled stop took 315 ms and the brake 93 ms, both within 1 ms of the predicted time. Those were measured on the simple stand-in arm used for the safety tests, which has no gravity or friction.',
+              'Every cycle, the controller is in one of seven states, with a unit test for each move between them. If the client’s heartbeat stops for 100 ms while the arm moves, the server makes a controlled stop, slowing each joint so they all stop together. The emergency stop brakes as hard as the torque limit allows and skips every queue, so a full queue can’t delay it. At full speed the controlled stop took 315 ms and the brake 93 ms, both within 1 ms of the predicted time. Those were measured on a simple stand-in arm with no gravity or friction.',
+              // 60 a second, about 600 lines: docs/notes/bridge-live-viewer.md, sections 1 and 3.
+              'The clip above comes through a bridge process. It streams the arm to this project’s browser viewer over WebSocket 60 times a second and turns the viewer’s buttons into API calls. The emergency stop has a connection of its own, so it never waits behind a job. The WebSocket server is about 600 lines, written in the project from RFC 6455.',
             ],
           },
           {
             heading: 'The kitchen job over the API',
             text: [
               // 81 motions: docs/results/m5_summary.md ("motions per job").
-              'A client sends RunJob, and a planner thread plans the whole kitchen with the arm project’s sequencer: the order, a shelf spot for each item, and the moves between them. Each of the job’s 81 motions is then timed with TOPP-RA and cut into 1 kHz samples, which reach the control loop through a ring of chunks allocated once at start-up. The loop plays one sample per cycle and tracks it with the arm project’s computed-torque controller, with the held item’s mass added to the model.',
-              'Prepared one at a time, each motion waits for the previous one to end, and the arm stands still in between. Prepared ahead, the planner thread works on the next motions while the arm plays the current one. The bench runs the same ten random kitchens both ways.',
+              'A client sends RunJob, and a planner thread plans the whole kitchen with this project’s sequencer. Each of the job’s 81 motions is then timed with TOPP-RA and cut into 1 kHz samples, which the loop plays one per cycle and tracks with the computed-torque controller. The bench runs the same ten random kitchens two ways: each motion prepared only once the last one ends, or the next motions prepared while the arm plays the current one.',
             ],
             table: {
               head: ['', 'Prepared one at a time', 'Prepared ahead'],
@@ -406,24 +353,30 @@ export const projects: Project[] = [
             },
             after: [
               // 51 of 81, five in a row: docs/notes/M5-job-pipeline.md, "How we know it works".
-              'The failed run ended in a fault after 51 of its 81 motions, when five cycles in a row came late and the safety layer stopped trusting its own timing. That is the check working on a machine that stalls, but it is still a failed job.',
+              'The failed run ended in a fault after 51 of its 81 motions, when five cycles in a row came late and the safety layer stopped trusting its own timing. That is the check working on a machine that stalls, but it is still a failed job. Preparing ahead also left the time from command to first motion where it was, because both ways plan the whole job before the arm moves.',
             ],
           },
           {
-            heading: 'Watching it live in the arm project’s viewer',
+            heading: 'What the server taught',
             text: [
-              // 60 a second, about 600 lines: docs/notes/bridge-live-viewer.md, sections 1 and 3.
-              'A separate process, the bridge, connects the server to the arm project’s browser viewer over WebSocket. It works out where each link of the arm is 60 times a second, streams the items’ positions too, and turns the page’s buttons into API calls: send a job, stop, emergency stop and reset. The emergency stop has its own connection, so it never waits behind a job. The WebSocket server is about 600 lines written in the project from RFC 6455, and it is fuzzed as well.',
-              // 4.0 ms, 0.15 s, 7.5 ms, 16 ms: docs/results/m5_demo_check.txt.
-              'A script that speaks the viewer’s protocol checked the whole stack from the Windows host. A job was acknowledged in 4.0 ms and the arm was moving 0.15 s later. After an emergency stop, the stopped status arrived 7.5 ms after the command, and the arm was still 16 ms after it.',
+              // 1,834 trips: docs/results/m3_summary.md, "Link health" (plant-lost events, tolerance 1).
+              // 100 and 102 cycles: docs/notes/M5-job-pipeline.md, "Stale tolerance 100 on this VM".
+              'Several lessons were about the machine rather than the code. WSL2 sometimes stalls for tens of milliseconds. With the check for a dead simulator set to trip after one missed cycle, it tripped 1,834 times in a 60 s run with nothing wrong. Jobs needed a tolerance of 100 cycles on this machine, so a dead simulator now takes up to 102 cycles to notice instead of 3.',
+              // 22 to 282 late cycles per job and 57.3 µs: docs/results/m5_summary.md.
+              // 34, 90 and 170 in 42 s, wake-ups up to 27 ms late: docs/results/m5_idle_baseline.txt.
+              'Before blaming the code for late cycles, measure the machine with nothing running. Every kitchen run had late cycles, 22 to 282 per job. The same processes with no job at all had 34, 90 and 170 in 42 s, from wake-ups up to 27 ms late, while the loop’s own work took at most 57.3 µs at the 99th percentile. The late cycles come from the machine, and a claim of none has to wait for a real-time kernel.',
+            ],
+          },
+          {
+            heading: 'What the server can’t do yet',
+            text: [
+              'Nothing has run on a real-time kernel yet, so the latency targets are unmeasured and the check for no late cycles isn’t met. The stop times come from the stand-in arm and haven’t been measured again on the MuJoCo arm. A stop slows each joint where it is rather than along the planned path. The API can’t yet say whether a job finished, failed or was aborted; that is only in the server’s log. There is no collision detection while the arm moves, and no replanning if an item moves during a job.',
             ],
           },
         ],
       },
       notDone: [
-        // 102 cycles: docs/notes/M5-job-pipeline.md, "Known gaps".
-        'Nothing has run on a real-time kernel yet, so the latency targets are unmeasured and the check for no late cycles isn’t met. On this laptop a dead simulator is noticed after up to 102 cycles instead of 3, because the tolerance had to go up. The stop times above come from the stand-in arm and haven’t been measured again on the MuJoCo arm.',
-        'A stop slows each joint where it is rather than along the planned path. The API can’t yet say whether a job finished, failed or was aborted; that is only in the server’s log. There is no collision detection while the arm moves, and no replanning if an item moves during a job.',
+        'The full run has been done on one seed so far, and the plan asks for ten. The controller is given each item’s true mass instead of estimating it from joint torques. There’s also no contact detection yet, either to let go of an item when it touches the shelf or to stop on an unexpected hit. Those are next.',
       ],
     },
   },
@@ -885,8 +838,8 @@ export const skills: SkillArea[] = [
       { text: 'Pepper', href: '/projects/pepper-teleoperation' },
       '), sensor processing. Learning now, through the ',
       { text: 'arm project', href: '/projects/arm-motion-control' },
-      ' and the ',
-      { text: 'robot control server', href: '/projects/robot-control-server' },
+      ' and its ',
+      { text: 'robot server', href: '/projects/arm-motion-control#robot-server' },
       ': C++, motion planning and real-time control.',
     ],
   },
