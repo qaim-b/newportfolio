@@ -196,8 +196,8 @@ export const projects: Project[] = [
     status: 'in-progress',
     tier: 'featured',
     summary:
-      'The real-time server that runs a robot arm. I’m building its 1 kHz control loop, lock-free queues, a network API with fuzz testing, safety stops and a watchdog, and Prometheus metrics.',
-    stack: 'C++20, Linux',
+      'The real-time server that runs a robot arm. I’m building its 1 kHz control loop, lock-free queues, a network API with fuzz testing, safety stops and a watchdog, and Prometheus metrics. It now has a shared-memory fieldbus to a separate plant process (the simulated arm), and a WebSocket bridge that streams the arm live into the same 3D viewer as the arm project above. The job pipeline that wires planning and control into the server is in progress.',
+    stack: 'C++20, Linux, ZeroMQ, WebSocket',
     links: [],
   },
   {
