@@ -21,7 +21,7 @@ import type {
  *   ("Title, MJAA year"), and a link labelled "Paper".
  * - Education: one line on the thesis (append to the Master's description).
  * - Papers: title, authors, year, venue, and any talks, posters or awards.
- * - Photos for the four main projects (`image` on each project).
+ * - Photos for the other four main projects (`image` on each project).
  */
 
 export const site: Site = {
@@ -70,6 +70,48 @@ export const news: NewsItem[] = [
 
 /** Shipped projects show under Projects; in-progress ones under Building now. */
 export const projects: Project[] = [
+  {
+    name: 'Arm motion control',
+    title: 'Arm motion control: a simulated arm that stocks shelves, from motion planning to motor torques',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'A simulated UR5e arm in MuJoCo takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. Kinematics, collision checking, RRT-Connect motion planning, TOPP-RA time-optimal timing, rigid-body dynamics (RNEA, CRBA) and computed-torque control are written from scratch in C++20, without robotics libraries. The controller runs at 1 kHz on a deliberately imperfect arm, with joint friction, sensor noise and a one-cycle command delay that it doesn’t model. A browser viewer replays a recorded run in 3D, with the planner’s search tree, the planned and executed paths, and joint plots.',
+    stack: 'C++20, Eigen, MuJoCo, Docker; the viewer in TypeScript and Three.js',
+    links: [{ label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' }],
+    video: {
+      webm: '/projects/arm/arm-motion-control.webm',
+      mp4: '/projects/arm/arm-motion-control.mp4',
+      poster: '/projects/arm/arm-motion-control-poster.jpg',
+      width: 1600,
+      height: 900,
+      caption:
+        'A recorded run at twice its real speed, in the project’s browser viewer. The arm picks the eight items off the counter one at a time and places them on the two shelf levels. The dashed blue line is the planned path; the dark line traces where the tool actually went.',
+      href: 'https://arm-motion-control.vercel.app',
+    },
+    result: [
+      {
+        label: 'Kitchen run',
+        text: 'Eight items shelved in 41.5 s. The tool stayed within 1.88 mm of its reference (0.88 mm RMS) despite the friction, noise and delay, and no carried item touched anything. The first version, with stand-in timing and PD control, took 146.6 s with errors up to 21.8 mm.',
+      },
+      {
+        label: 'Planning',
+        text: 'Full sequences planned on 20 of 20 random seeds. A dense 1 mm collision re-check found 0 colliding segments in 2,699,132 samples.',
+      },
+      {
+        label: 'Collision check',
+        text: '1.67 µs on average for the whole robot against the scene and itself, forward kinematics included.',
+      },
+      {
+        label: 'Dynamics',
+        text: 'Joint torques from RNEA match MuJoCo’s to within 1e-12 N·m.',
+      },
+      {
+        label: 'Timing',
+        text: 'TOPP-RA durations match the reference Python toppra on 20 of 20 test paths; the largest difference is 2.22e-5 %.',
+      },
+    ],
+  },
   {
     name: 'Turtlebot companion',
     title: 'A Turtlebot3 that reads mood from heart rate and remembers past conversations',
@@ -150,15 +192,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: 'Arm motion control',
-    status: 'in-progress',
-    tier: 'featured',
-    summary:
-      'A simulated UR5e arm in MuJoCo that picks grocery items off a kitchen shelf. The kinematics, collision checking, motion planning, time-optimal trajectories, dynamics and control are written from scratch, without robotics libraries, and a 3D viewer runs in the browser so you can watch the arm work.',
-    stack: 'C++20, MuJoCo',
-    links: [],
-  },
-  {
     name: 'Robot control server',
     status: 'in-progress',
     tier: 'featured',
@@ -179,7 +212,7 @@ export const projects: Project[] = [
 ];
 
 export const buildingNowIntro =
-  'Three projects I’m in the middle of. They aren’t finished, so there’s no code to link or results to report yet.';
+  'Two projects I’m in the middle of. They aren’t finished, so there’s no code to link or results to report yet.';
 
 export const experience: DatedEntry[] = [
   {
@@ -220,7 +253,9 @@ export const skills: SkillArea[] = [
   {
     area: 'Robotics',
     text: [
-      'ROS2 and Linux (DOLY Lab), human–robot interaction (the companion robot, Pepper), sensor processing. Learning now, through the projects under ',
+      'ROS2 and Linux (DOLY Lab), human–robot interaction (the companion robot, Pepper), sensor processing. Learning now, through the ',
+      { text: 'arm project', href: '#projects' },
+      ' and the server under ',
       { text: 'Building now', href: '#building-now' },
       ': C++, motion planning and real-time control.',
     ],
