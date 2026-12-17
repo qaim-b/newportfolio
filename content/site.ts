@@ -692,7 +692,7 @@ export const projects: Project[] = [
     status: 'in-progress',
     tier: 'featured',
     summary:
-      'The Japan Alumni Network’s career platform for international students in Japan. I was its only developer, so I built it by myself: backend, frontend, data and deployment. It grew to 1,000 users, 250 applications and 25 paying customers, and it’s still being worked on.',
+      'The Japan Alumni Network’s career platform for international students in Japan. I was its only developer, so I built it by myself: backend, frontend, data and deployment. Its user base is still growing.',
     links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
   },
   // Building now, under "Next": planned, not started.
@@ -806,7 +806,7 @@ export const experience: ExperienceEntry[] = [
     description: [
       'In practice I was the only developer on ',
       { text: 'JAPI’s career platform', href: 'https://ja-network.com/' },
-      ' for international students in Japan, so I built the product by myself: backend, frontend, data and deployment. It grew to 1,000 users, 250 applications and 25 paying customers.',
+      ' for international students in Japan, so I built the product by myself: backend, frontend, data and deployment.',
     ],
   },
   {
