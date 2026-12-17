@@ -194,6 +194,8 @@ export interface ExperienceEntry {
   period: string;
   title: string;
   description?: RichText;
+  /** One or two photos or figures, shown side by side under the text. */
+  images?: Figure[];
 }
 
 export interface Paper {

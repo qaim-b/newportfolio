@@ -114,8 +114,8 @@ export const projects: Project[] = [
         },
       },
       learned: [
-        'Most of what I learned came from checks that failed. The project had one rule for those: the code changes and the target stays. No tolerance or limit was loosened to get a pass, and several of the steps further down came straight out of that rule.',
-        'I also learned not to trust a solver’s own status. TOPP-RA reported success on a plan that broke the acceleration limit by 3.4 times. It was caught only because every run re-checks its own 1 kHz samples against the limits.',
+        'Most of the lessons came from checks that failed. The project had one rule for those: the code changes and the target stays. No tolerance or limit was loosened to get a pass, and several of the steps further down came straight out of that rule.',
+        'Another: don’t trust a solver’s own status. TOPP-RA reported success on a plan that broke the acceleration limit by 3.4 times. It was caught only because every run re-checks its own 1 kHz samples against the limits.',
         'Changing one part at a time paid off too. On the kitchen run, a new controller on its own removed most of the error, while faster timing on its own made it worse. So the controller is what removes the error, and the faster timing is what exposes it.',
       ],
       skills: [
@@ -188,7 +188,7 @@ export const projects: Project[] = [
             heading: 'The first controller gain missed the target',
             text: [
               'The controller is computed torque at 1 kHz. Each millisecond, one inverse-dynamics call cancels the arm’s inertia, Coriolis and gravity torques, and a PD term on the error handles what’s left. The simulated arm adds joint friction, encoder noise and a one-cycle command delay, and the controller knows about none of them.',
-              'With the first gain, a textbook natural frequency of 40 rad/s, the worst tool error was 8.4 mm against the 5 mm target. Rather than move the target, a sweep over the gain looked for the cause. The error fell about as 1/ωn² and barely changed when the controller’s masses were 10% wrong, which pointed at the friction it doesn’t model. Higher gains cost more torque jitter. I chose 80 rad/s: 2.2 mm, and the highest gain at which the plain PD controller used for comparison still doesn’t saturate.',
+              'With the first gain, a textbook natural frequency of 40 rad/s, the worst tool error was 8.4 mm against the 5 mm target. Rather than move the target, a sweep over the gain looked for the cause. The error fell about as 1/ωn² and barely changed when the controller’s masses were 10% wrong, which pointed at the friction it doesn’t model. Higher gains cost more torque jitter. The kitchen run uses 80 rad/s: 2.2 mm, and the highest gain at which the plain PD controller used for comparison still doesn’t saturate.',
             ],
             figure: {
               src: '/projects/arm/gain-sweep.webp',
@@ -414,10 +414,28 @@ export const experience: ExperienceEntry[] = [
     title: 'Digital strategy consultant, JAPI (Japan Alumni Network)',
     description: ['Before this I was JAPI’s product and solutions engineer; that role is further down.'],
   },
-  // TODO(owner): add a line
   {
     period: 'Oct 2026 – now',
     title: 'Student consultant, Oki Electric',
+    description: [
+      'Course project with OKI’s R&D team, in a group of seven UTokyo students. We asked whether a 2040-class network would make city traffic smoother and safer. To test it, we ran a traffic simulator (SUMO) and a network simulator (ns-3) together on 1 km² of central Luxembourg at rush hour: 8 cases, 2 runs each. A 3 ms network did no better than 15 ms 5G. Our simple junction rules caused jams and collisions, so there’s no safety result yet. In December we took the model to OKI’s Warabi System Center for feedback from their engineers. Budget ¥200,000.',
+    ],
+    images: [
+      {
+        src: '/experience/oki-team.webp',
+        width: 1600,
+        height: 1200,
+        alt: 'Seven UTokyo students and their OKI host around a meeting table, with the day’s agenda on a screen behind them.',
+        caption: 'Our team with our OKI host at the Warabi System Center, Saitama, 11 December 2026.',
+      },
+      {
+        src: '/experience/oki-junction.webp',
+        width: 1400,
+        height: 1050,
+        alt: 'Two top-down views of the same simulated junction. Left, 2030: half the cars connected, each car decides. Right, 2040: every car connected, a roadside server decides. More cars are stopped at the junction on the right.',
+        caption: 'The same junction at 8:00:55 in two of the eight cases. Blue cars are moving, grey are stopped.',
+      },
+    ],
   },
   // TODO(owner): add a line
   {
