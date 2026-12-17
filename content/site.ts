@@ -229,17 +229,17 @@ export const experience: ExperienceEntry[] = [
     period: 'Oct 2026 – now',
     title: 'Student consultant, Oki Electric',
   },
+  // TODO(owner): add a line
+  {
+    period: 'Jun 2026 – now',
+    title: 'Brand strategy ambassador, MEXT Scholars Association',
+  },
   {
     period: 'Mar 2026 – now',
     title: 'Sustainability analyst (data and engineering), Longevity Partners',
     description: [
       'I’ve built data pipelines, benchmarking models and dashboards for global real estate portfolios, including those of Goldman Sachs, Aberdeen and PAG. I also automated reporting and the quality checks on large asset datasets.',
     ],
-  },
-  // TODO(owner): add a line
-  {
-    period: 'Jun 2026 – now',
-    title: 'Brand strategy ambassador, MEXT Scholars Association',
   },
   {
     period: 'Oct 2025 – now',
