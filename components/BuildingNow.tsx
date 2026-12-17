@@ -18,10 +18,13 @@ function Entry({ project }: { project: Project }) {
       <p>
         <strong>{project.name}.</strong> {project.summary}
       </p>
-      <p className="text-[15px] text-muted">
-        {project.stack ? `${project.stack}. ` : null}
-        <em>{statusLabel[project.status]}.</em>
-      </p>
+      {/* Planned projects sit under "Next", which already says what they are; no status line. */}
+      {project.status !== 'planned' || project.stack ? (
+        <p className="text-[15px] text-muted">
+          {project.stack ? `${project.stack}. ` : null}
+          {project.status !== 'planned' ? <em>{statusLabel[project.status]}.</em> : null}
+        </p>
+      ) : null}
       {links.length > 0 ? <ProjectLinks links={links} project={project.name} /> : null}
     </li>
   );
