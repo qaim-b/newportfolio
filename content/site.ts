@@ -734,6 +734,36 @@ export const extracurricular: ExperienceEntry[] = [
       },
     ],
   },
+  {
+    period: 'Oct 2023 – Feb 2025',
+    title: 'Founder and president, UMGB XI Football Team, Universiti Malaya',
+    description: [
+      'I started a football team for exchange and international students at Universiti Malaya. We recruited through social media, orientation booths and brochures, and grew to more than 150 players from over 30 countries. The team won the Trivela League and finished third in the KL Social League. I also designed and sold the team jerseys and ran the budget with our treasurer, and Universiti Malaya’s International Relations Office gave us RM2,000 in funding.',
+    ],
+    images: [
+      {
+        src: '/experience/umgb-futsal.webp',
+        width: 1206,
+        height: 1204,
+        alt: 'Collage of a UMGB XI futsal session: players in orange bibs on an indoor pitch, and a team photo of about thirty players.',
+        caption: 'A futsal session at Sports Barn, Petaling Jaya, September 2023.',
+      },
+      {
+        src: '/experience/umgb-crest.webp',
+        width: 800,
+        height: 800,
+        alt: 'UMGB XI crest: a tiger inside a pink ring reading UM Global Buddies XI, Unity in Diversity.',
+        caption: 'The team crest.',
+      },
+      {
+        src: '/experience/umgb-jersey.webp',
+        width: 1080,
+        height: 590,
+        alt: 'Front and back of the black and pink team jersey.',
+        caption: 'The jersey design, front and back.',
+      },
+    ],
+  },
 ];
 
 /** Current roles first, then past roles, newest first. */
