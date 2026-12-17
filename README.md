@@ -1,7 +1,8 @@
 # Personal Portfolio Website
 
-Qaim Baaden's homepage: a single, text-first page with a portrait, short bio,
-news, projects, work in progress, experience, education and skills.
+Qaim Baaden's homepage: a text-first page with a portrait, short bio, news,
+projects, work in progress, experience, education and skills. Each main
+project also has its own page at `/projects/<slug>`.
 
 ## Tech Stack
 
@@ -33,10 +34,24 @@ Everything the page says is in `content/site.ts`; the shapes are in
 - **Projects**: each has a `status`. `in-progress` projects appear under
   Building now; set `status: 'shipped'` and add `links` to move one up into
   Projects. `tier` chooses a full entry (`featured`) or a one-liner (`smaller`).
-- **Project facts**: `role`, `result`, `users` and `paper` render as
-  "My part: …", "Result: …", "Users: …" and "Paper: …" once filled in.
-  For several results, give `result` a list of `{ label, text }`; they are
-  listed under the entry like the Skills list.
+- **Project facts**: `role` is shown as written (for example "Solo
+  project."). `users`, `result` and `paper` follow it as "Users: …",
+  "Result: …" and "Paper: …" once filled in.
+- **Project pages**: a shipped project with a `page` gets its own page at
+  `/projects/<page.slug>`, and its title on the home page links there. The
+  page shows, in order: the summary and facts, the video or photo, a table of
+  targets against measured results (`targets`), what the project taught you
+  (`learned`), the skills used (`skills`), the goal (`goal`), how it was
+  done (`details`, as a bullet `list` or as `steps`), and what is not done
+  yet (`notDone`). Leave out any part you don't have; only `slug` and
+  `skills` are required.
+- **Figures and tables**: a step can carry a `figure` (an image in
+  `public/projects/<name>/` with `alt` and `caption`) or a `table` (`head`,
+  `rows`, optional `caption`). Figure `labels` put short call-outs on the
+  image: `x` and `y` are percentages of the image size, `side` says which way
+  the text sits from that point, and `lead` is the length of the line in
+  percent of the image width. Labels are hidden on phones, so the caption
+  has to make sense without them. Clicking a figure opens the full-size image.
 - **Project photos**: put the file in `public/images/` and set `image` on the
   project. Without one, the entry is text only.
 - **Project videos**: put a VP9 WebM, an H.264 MP4 and a poster still in
@@ -60,6 +75,7 @@ app/
   layout.tsx           # Font, metadata, header and footer
   page.tsx             # Section order
   globals.css          # Base styles: links, focus ring, reduced motion
+  projects/[slug]/page.tsx   # One page per project with a `page` field
 content/
   site.ts              # All page content
   types.ts             # Content types
@@ -68,11 +84,15 @@ components/
   News.tsx, Projects.tsx, BuildingNow.tsx,
   Experience.tsx, Education.tsx, Skills.tsx
   ProjectVideo.tsx     # Demo clip: plays on screen, respects reduced motion
+  ProjectFigure.tsx    # Image with caption and optional call-out labels
+  ProjectTable.tsx     # Results table; rows stack on phones
   Section.tsx, DatedList.tsx, ProjectLinks.tsx, Rich.tsx   # Shared pieces
   SiteHeader.tsx, SiteFooter.tsx
+lib/
+  projects.ts          # Which projects have pages, their paths, the facts line
 public/
   images/portrait.jpg  # Portrait
-  projects/arm/        # Arm project clip (WebM, MP4) and poster
+  projects/arm/        # Arm project clip (WebM, MP4), poster and page figures
 ```
 
 ## Deployment
