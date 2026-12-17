@@ -779,7 +779,7 @@ export const experience: ExperienceEntry[] = [
       {
         src: '/experience/oki-team.webp',
         width: 1600,
-        height: 1200,
+        height: 1062,
         alt: 'Seven UTokyo students and their OKI host around a meeting table, with the day’s agenda on a screen behind them.',
         caption: 'Our team with our OKI host at the Warabi System Center, Saitama, 11 December 2026.',
       },
