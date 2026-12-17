@@ -14,7 +14,7 @@ const libreFranklin = Libre_Franklin({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
+  title: { default: site.title, template: `%s | ${site.title}` },
   description: site.description,
   alternates: { canonical: '/' },
   openGraph: {

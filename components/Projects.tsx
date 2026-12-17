@@ -1,56 +1,47 @@
 import Image from 'next/image';
 import { projects } from '@/content/site';
-import type { LabelledResult, Project, ProjectVideo as Video } from '@/content/types';
+import type { Link, Project, ProjectVideo as Video } from '@/content/types';
+import { factLine, projectPath, type ProjectWithPage } from '@/lib/projects';
 import ProjectLinks from './ProjectLinks';
 import ProjectVideo from './ProjectVideo';
 import Section from './Section';
 
-function withoutFinalStop(text: string) {
-  return text.replace(/\.\s*$/, '');
+function hasPage(project: Project): project is ProjectWithPage {
+  return project.page !== undefined;
 }
 
-/** "My part: …. Result: …." from whichever of those facts are filled in. */
-function factLine(project: Project) {
-  const facts: [string, string | undefined][] = [
-    ['My part', project.role],
-    ['Users', project.users],
-    ['Result', typeof project.result === 'string' ? project.result : undefined],
-    ['Paper', project.paper],
-  ];
-  return facts
-    .filter((fact): fact is [string, string] => Boolean(fact[1]))
-    .map(([label, text]) => `${label}: ${withoutFinalStop(text)}.`)
-    .join(' ');
+/** The project's own links, with its page first when it has one. */
+function entryLinks(project: Project): Link[] {
+  if (!hasPage(project)) return project.links;
+  return [{ label: 'Project page', href: projectPath(project) }, ...project.links];
 }
 
-/** Several labelled results, laid out like the Skills list. */
-function ResultList({ results }: { results: LabelledResult[] }) {
-  return (
-    <dl className="flex flex-col gap-2.5 pt-1 text-[15px] sm:gap-1.5">
-      {results.map((r) => (
-        <div key={r.label} className="grid grid-cols-1 gap-x-5 sm:grid-cols-[132px_minmax(0,1fr)]">
-          <dt className="font-semibold text-navy">{r.label}</dt>
-          <dd>{r.text}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
+/** The title links to the project's page when there is one. */
 function ProjectTitle({ project }: { project: Project }) {
-  return <h3 className="text-xl font-semibold leading-[1.35] text-navy">{project.title ?? project.name}</h3>;
+  const title = project.title ?? project.name;
+  return (
+    <h3 className="text-xl font-semibold leading-[1.35] text-navy">
+      {hasPage(project) ? (
+        <a href={projectPath(project)} className="text-navy no-underline hover:underline">
+          {title}
+        </a>
+      ) : (
+        title
+      )}
+    </h3>
+  );
 }
 
 /** Summary, stack, facts and links: the text of a featured project under its title. */
 function ProjectDetails({ project }: { project: Project }) {
   const facts = factLine(project);
+  const links = entryLinks(project);
   return (
     <>
       <p>{project.summary}</p>
       {project.stack ? <p className="text-[15px] text-muted">{project.stack}</p> : null}
       {facts ? <p className="text-[15px]">{facts}</p> : null}
-      {Array.isArray(project.result) ? <ResultList results={project.result} /> : null}
-      {project.links.length > 0 ? <ProjectLinks links={project.links} project={project.name} /> : null}
+      {links.length > 0 ? <ProjectLinks links={links} project={project.name} /> : null}
     </>
   );
 }

@@ -32,6 +32,7 @@ export interface Profile {
 
 export interface Site {
   url: string;
+  /** The site's name. Project pages are titled "<project> | <title>". */
   title: string;
   description: string;
   /** Shown in the footer, e.g. "December 2026". */
@@ -77,10 +78,77 @@ export interface ProjectVideo {
   href?: string;
 }
 
-/** One measured result with a short label, e.g. "Collision check". */
-export interface LabelledResult {
-  label: string;
+/**
+ * A short label drawn on a figure, with a thin line to the thing it names.
+ * `x` and `y` are the point being labelled, in percent of the picture's
+ * width and height. The text sits `lead` percent to the `side` of it.
+ */
+export interface FigureLabel {
   text: string;
+  x: number;
+  y: number;
+  side: 'left' | 'right';
+  lead: number;
+}
+
+/** A picture on a project page: a screenshot, photo or plot. */
+export interface Figure {
+  src: string;
+  width: number;
+  height: number;
+  /** Everything a reader needs from the picture, labels included. */
+  alt: string;
+  /** What the picture shows and why it is there. Shown under it. */
+  caption: string;
+  labels?: FigureLabel[];
+}
+
+/** A small table of numbers. The first cell of each row is its heading. */
+export interface DataTable {
+  head: string[];
+  rows: string[][];
+  caption?: string;
+}
+
+/** One part of the story under a project's process heading. */
+export interface ProjectStep {
+  heading: string;
+  /** Paragraphs before the figure or table. */
+  text: string[];
+  figure?: Figure;
+  table?: DataTable;
+  /** Paragraphs after the figure or table. */
+  after?: string[];
+}
+
+/**
+ * A project's own page, at /projects/<slug>. Sections follow the MIT
+ * Communication Lab's portfolio guide, top to bottom: the outcome (the
+ * project's `summary`, role and results), what you learned and the skills
+ * used, the goal, then the technical details. Sections left out don't show.
+ */
+export interface ProjectPage {
+  slug: string;
+  /** Results against the targets set at the start. */
+  targets?: {
+    intro: string;
+    table: DataTable;
+  };
+  /** What the project taught you, a few short paragraphs. */
+  learned?: string[];
+  /** Skills applied, one per bullet. */
+  skills: string[];
+  /** The objective, why it matters, who it helps, and constraints such as team size and timeline. */
+  goal?: string[];
+  /** How it works or how it came together: a list, a run of steps, or both. */
+  details?: {
+    heading: string;
+    intro?: string[];
+    list?: string[];
+    steps?: ProjectStep[];
+  };
+  /** What isn't done yet, or what didn't work. */
+  notDone?: string[];
 }
 
 export interface Project {
@@ -91,6 +159,10 @@ export interface Project {
   status: ProjectStatus;
   /** `featured`: full entry with its own heading. `smaller`: one line under "Smaller projects". */
   tier: 'featured' | 'smaller';
+  /**
+   * The outcome: what it is, how well it works, and your part. Shown on the
+   * home page and as the first paragraph of the project's page.
+   */
   summary: string;
   stack?: string;
   /** Code, demo, download, video, paper. Leave empty while the repo is private. */
@@ -99,17 +171,16 @@ export interface Project {
   image?: ProjectImage;
   /** A demo clip, shown full width above the project's text. Takes the place of `image`. */
   video?: ProjectVideo;
-  /** Rendered as "My part: …". */
+  /** Your role, rendered as written, e.g. "Solo project." */
   role?: string;
-  /**
-   * One result is rendered as "Result: …". Several, each with a label, are
-   * listed under the entry. Name the metric and the dataset.
-   */
-  result?: string | LabelledResult[];
+  /** Rendered as "Result: …". Name the metric and the dataset. */
+  result?: string;
   /** Rendered as "Users: …". */
   users?: string;
   /** Rendered as "Paper: …", e.g. "Title, MJAA 2026". */
   paper?: string;
+  /** The project's own page. Featured projects with one link to it from the home page. */
+  page?: ProjectPage;
 }
 
 export interface DatedEntry {
