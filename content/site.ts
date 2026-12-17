@@ -268,6 +268,18 @@ export const projects: Project[] = [
     role: 'Solo project.',
     stack: 'C++20 on Linux, ZeroMQ, msgpack, MuJoCo, Docker; a WebSocket bridge to the arm project’s 3D viewer',
     links: [],
+    // Recorded 2026-12-17 from the demo stack (docker/compose.yml, profile demo) through the
+    // hosted viewer's live mode. The stop time in the clip is from the state stream; the
+    // server's own log for that stop says a 36 ms brake from 1.31 rad/s.
+    video: {
+      webm: '/projects/rcs/robot-control-server.webm',
+      mp4: '/projects/rcs/robot-control-server.mp4',
+      poster: '/projects/rcs/robot-control-server-poster.jpg',
+      width: 1600,
+      height: 900,
+      caption:
+        'A recorded session at twice its real speed. The arm project’s browser viewer is connected live to the server, and each item is sent as a job from the Controller panel on the right. After the arm puts the porridge oats on the shelf, the emergency stop is pressed while the arm is moving back. The stream shows it at rest 40 ms later, and Reset clears the stop. The other five items then go on the shelves. The panel readings and the stop time in the corner come from the server’s state stream.',
+    },
     page: {
       slug: 'robot-control-server',
       targets: {
