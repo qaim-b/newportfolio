@@ -35,8 +35,6 @@ export interface Site {
   /** The site's name. Project pages are titled "<project> | <title>". */
   title: string;
   description: string;
-  /** Shown in the footer, e.g. "December 2026". */
-  lastUpdated: string;
   nav: Link[];
 }
 

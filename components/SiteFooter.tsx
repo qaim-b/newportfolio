@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { profile, site } from '@/content/site';
+import { profile } from '@/content/site';
 
 /** Name and contact on every page, so a project page shared on its own still says whose it is. */
 export default function SiteFooter() {
@@ -15,7 +15,6 @@ export default function SiteFooter() {
         ))}
         .
       </p>
-      <p>Last updated {site.lastUpdated}.</p>
     </footer>
   );
 }

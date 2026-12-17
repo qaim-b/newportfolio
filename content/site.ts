@@ -29,7 +29,6 @@ export const site: Site = {
   title: 'Qaim Baaden',
   description:
     'Qaim Baaden writes software for robots that work with people. Master’s student at the University of Tokyo, finishing September 2027. Projects and experience.',
-  lastUpdated: 'December 2026',
   nav: [
     { label: 'Projects', href: '/#projects' },
     { label: 'Experience', href: '/#experience' },
@@ -48,7 +47,7 @@ export const profile: Profile = {
     width: 800,
     height: 1000,
     alt: 'Qaim Baaden standing in front of Yasuda Auditorium at the University of Tokyo',
-    caption: 'At Yasuda Auditorium, University of Tokyo',
+    caption: 'Yasuda Auditorium, University of Tokyo',
   },
   contact: [
     { label: 'qaimbaaden@gmail.com', href: 'mailto:qaimbaaden@gmail.com' },
