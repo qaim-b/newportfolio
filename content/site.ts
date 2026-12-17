@@ -421,6 +421,15 @@ export const projects: Project[] = [
     title: 'Yomu: Japanese letters from city hall, explained in plain English',
     status: 'shipped',
     tier: 'featured',
+    video: {
+      webm: '/projects/yomu/yomu.webm',
+      mp4: '/projects/yomu/yomu.mp4',
+      poster: '/projects/yomu/yomu-poster.jpg',
+      width: 1600,
+      height: 900,
+      caption:
+        'Yomu reading a Japanese resident tax bill, shown in real time. The reading shown is a sample answer, not a live AI reading.',
+    },
     // Not deployed, eval not run: README.md ("Status"), docs/results/eval_PENDING.md.
     summary:
       'You photograph a Japanese letter from city hall or the tax office, and Yomu tells you in English what it is, what you have to do, by when and how much. Each upload goes through a job queue in Postgres, and the page follows it live from queued to reading, explaining and done. The Go backend and the Next.js web app run end to end, but Yomu isn’t online yet. Every run so far has used an offline stand-in for the model, so there are no numbers yet for how well it reads a letter.',
