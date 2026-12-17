@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import EntryPictures from '@/components/EntryPictures';
 import ProjectFigure from '@/components/ProjectFigure';
 import ProjectLinks from '@/components/ProjectLinks';
 import ProjectTable from '@/components/ProjectTable';
@@ -122,6 +123,10 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       {project.video ? (
         <div className="pb-12">
           <ProjectVideo video={project.video} />
+        </div>
+      ) : page.images?.length ? (
+        <div className="max-w-[760px] pb-12">
+          <EntryPictures images={page.images} />
         </div>
       ) : project.image ? (
         <div className="pb-12">

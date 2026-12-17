@@ -552,9 +552,31 @@ export const projects: Project[] = [
     stack: 'Python, Turtlebot3, pulse sensor, Gemini API, speech-to-text and text-to-speech',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/ElderlyTurtlebotCompanions' }],
     // TODO(owner): `role` (solo, or your part in the team), `result` (one measured result),
-    // and a 60-second video as a link labelled "Video". A photo of the robot as `image`.
+    // and a 60-second video as a link labelled "Video".
+    image: {
+      src: '/projects/turtlebot/turtlebot-front.webp',
+      alt: 'The Turtlebot3 from the front, with its small screen, lidar on top and a plush toy riding on it.',
+      width: 900,
+      height: 1600,
+    },
     page: {
       slug: 'turtlebot-companion',
+      images: [
+        {
+          src: '/projects/turtlebot/turtlebot-front.webp',
+          width: 900,
+          height: 1600,
+          alt: 'The Turtlebot3 from the front, with its small screen, lidar on top and a plush toy riding on it.',
+          caption: 'The robot, with a passenger.',
+        },
+        {
+          src: '/projects/turtlebot/turtlebot-desk.webp',
+          width: 900,
+          height: 1200,
+          alt: 'A laptop and a monitor running ROS 2 nodes next to the Turtlebot3 in the lab.',
+          caption: 'First ROS 2 messages between the laptop and the robot.',
+        },
+      ],
       // TODO(owner): `learned` (what the project taught you) and `goal` (team size, timeline,
       // and whether it was tried in a care home or only in the lab).
       skills: [

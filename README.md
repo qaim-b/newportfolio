@@ -60,7 +60,9 @@ Everything the page says is in `content/site.ts`; the shapes are in
   percent of the image width. Labels are hidden on phones, so the caption
   has to make sense without them. Clicking a figure opens the full-size image.
 - **Project photos**: put the file in `public/images/` and set `image` on the
-  project. Without one, the entry is text only.
+  project. Without one, the entry is text only. On the project's own page,
+  `page.images` (one or two figures with `alt` and `caption`) shows side by
+  side in its place.
 - **Project videos**: put a VP9 WebM, an H.264 MP4 and a poster still in
   `public/projects/<name>/` and set `video` on the project. The clip runs
   across the page under the title, plays muted and looping while on screen,

@@ -147,6 +147,11 @@ export interface ProjectExtension {
  */
 export interface ProjectPage {
   slug: string;
+  /**
+   * Photos shown side by side under the title, in place of the entry's
+   * `image`. For projects without a clip.
+   */
+  images?: Figure[];
   /** Results against the targets set at the start. */
   targets?: {
     intro: string;
