@@ -41,7 +41,6 @@ export default function PortraitRotator({ portraits }: { portraits: Portrait[] }
           />
         ))}
       </div>
-      <figcaption className="mt-2.5 text-sm leading-normal text-muted">{portraits[shown].caption}</figcaption>
     </figure>
   );
 }

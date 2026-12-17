@@ -44,7 +44,8 @@ export const profile: Profile = {
   name: 'Qaim Baaden',
   lead: 'I write software for robots that work with people: robots that notice how someone feels, remember what you told them, and answer in real time.',
   bio: [
-    'These days I’m in Tokyo, doing a Master’s at the University of Tokyo on a MEXT scholarship and working as a robotics research assistant in GVLab. Before that I was a research intern at DOLY Lab, Shibaura Institute of Technology. I studied software engineering at Universiti Malaya, and I grew up moving between Malaysia, Oman and Kazakhstan.',
+    'These days I’m in Tokyo, doing a Master’s at the University of Tokyo on a MEXT scholarship and working as a robotics research assistant in GVLab. Alongside that I’m a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
+    'Before Tokyo I was a research intern at DOLY Lab, Shibaura Institute of Technology. I studied software engineering at Universiti Malaya, and I grew up moving between Malaysia, Oman and Kazakhstan.',
     'I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and before then, internships. I’m looking for teams that work in English.',
   ],
   portraits: [
