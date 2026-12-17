@@ -91,7 +91,7 @@ components/
 lib/
   projects.ts          # Which projects have pages, their paths, the facts line
 public/
-  images/portrait.jpg  # Portrait
+  images/portrait-*.jpg  # Intro photos, rotating every 30 s
   projects/arm/        # Arm project clip (WebM, MP4), poster and page figures
 ```
 

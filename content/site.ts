@@ -42,13 +42,22 @@ export const profile: Profile = {
     'I’m a Master’s student at the University of Tokyo on a MEXT scholarship, and I work in GVLab there as a robotics research assistant. Before GVLab I was a research intern at DOLY Lab, Shibaura Institute of Technology. I did my bachelor’s in software engineering at Universiti Malaya, and I grew up between Malaysia, Oman and Kazakhstan.',
     'I finish in September 2027. I’m looking for robotics software roles in Tokyo and Malaysia from October 2027, and internships before then. I work in English.',
   ],
-  portrait: {
-    src: '/images/portrait.jpg',
-    width: 800,
-    height: 1000,
-    alt: 'Qaim Baaden standing in front of Yasuda Auditorium at the University of Tokyo',
-    caption: 'Yasuda Auditorium, University of Tokyo',
-  },
+  portraits: [
+    {
+      src: '/images/portrait-mjvc.jpg',
+      width: 800,
+      height: 1000,
+      alt: 'Qaim Baaden in a black sweater with a white collar, wearing an MJVC 2026 lanyard and badge',
+      caption: 'MJVC 2026, Hiroshima',
+    },
+    {
+      src: '/images/portrait-tokyo.jpg',
+      width: 800,
+      height: 1000,
+      alt: 'Qaim Baaden in glasses on a Tokyo street at night, under trees strung with lights',
+      caption: 'Tokyo',
+    },
+  ],
   contact: [
     { label: 'qaimbaaden@gmail.com', href: 'mailto:qaimbaaden@gmail.com' },
     { label: 'GitHub', href: 'https://github.com/qaim-b' },
@@ -404,6 +413,28 @@ export const projects: Project[] = [
 
 export const buildingNowIntro =
   'Two projects I’m in the middle of. They aren’t finished, so there’s no code to link or results to report yet.';
+
+/** Committees and volunteer work, newest first. */
+export const extracurricular: ExperienceEntry[] = [
+  {
+    period: '2026',
+    title: 'IT committee, Malaysia-Japan Visionaries Conference 2026 (MJVC2026)',
+    description: [
+      'The Malaysia-Japan Academic Association’s conference, run to build academic, technological and cultural ties between the two countries. Researchers, students and people from industry present papers and posters, swap what they know and meet others working on the same problems. The 2026 edition ran 5 to 7 December at the International Conference Center Hiroshima, on the theme “Academia, Industry, and Society: Towards Co-Creating a Sustainable Future”. ',
+      { text: 'Conference site', href: 'https://mjaa.jp/mjvc2026/' },
+      '.',
+    ],
+    images: [
+      {
+        src: '/experience/mjvc-main-hall.webp',
+        width: 900,
+        height: 1200,
+        alt: 'Qaim Baaden in a grey sweater and conference lanyard, standing beside the MJVC2026 Main Hall sign at the International Conference Center Hiroshima.',
+        caption: 'Outside the Main Hall, International Conference Center Hiroshima.',
+      },
+    ],
+  },
+];
 
 /** Current roles first, then past roles, newest first. */
 export const experience: ExperienceEntry[] = [

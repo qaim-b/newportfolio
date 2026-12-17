@@ -1,6 +1,7 @@
 import BuildingNow from '@/components/BuildingNow'
 import Education from '@/components/Education'
 import Experience from '@/components/Experience'
+import Extracurricular from '@/components/Extracurricular'
 import Intro from '@/components/Intro'
 import News from '@/components/News'
 import Projects from '@/components/Projects'
@@ -15,6 +16,7 @@ export default function Home() {
       <News />
       <Experience />
       <Education />
+      <Extracurricular />
       <Skills />
     </>
   )
