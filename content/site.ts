@@ -67,6 +67,10 @@ export const profile: Profile = {
 
 export const news: NewsItem[] = [
   {
+    date: 'Dec 2026',
+    text: ['Presented a poster on the Empty Room Test at MJVC2026 in Hiroshima, and worked on the conference’s IT committee.'],
+  },
+  {
     date: 'Oct 2025',
     text: ['Started my Master’s in GVLab at the University of Tokyo.'],
   },
@@ -599,7 +603,7 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'smaller',
     summary:
-      'A reproducible decision analysis on the public UCI Occupancy Detection data: how wrong can an occupancy model be before a fixed timetable runs a room better?',
+      'A reproducible decision analysis on the public UCI Occupancy Detection data: how wrong can an occupancy model be before a fixed timetable runs a room better? Presented as a poster at MJVC2026 in Hiroshima.',
     stack: 'Python, scikit-learn',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/lightedup-rooms' }],
   },
@@ -719,11 +723,11 @@ export const buildingNowIntro =
 export const extracurricular: ExperienceEntry[] = [
   {
     period: '2026',
-    title: 'IT committee, Malaysia-Japan Visionaries Conference 2026 (MJVC2026)',
+    title: 'IT committee and poster presenter, Malaysia-Japan Visionaries Conference 2026 (MJVC2026)',
     description: [
       'The Malaysia-Japan Academic Association’s conference, run to build academic, technological and cultural ties between the two countries. Researchers, students and people from industry present papers and posters, swap what they know and meet others working on the same problems. The 2026 edition ran 5 to 7 December at the International Conference Center Hiroshima, on the theme “Academia, Industry, and Society: Towards Co-Creating a Sustainable Future”. ',
       { text: 'Conference site', href: 'https://mjaa.jp/mjvc2026/' },
-      '.',
+      '. I was on the IT committee, and my poster was the Empty Room Test, listed under Smaller projects.',
     ],
     images: [
       {
