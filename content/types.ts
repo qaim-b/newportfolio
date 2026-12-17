@@ -58,6 +58,31 @@ export interface ProjectImage {
   height: number;
 }
 
+/**
+ * A short, silent, looping clip of the project. It plays on its own while on
+ * screen; with reduced motion it shows the poster and the player controls.
+ */
+export interface ProjectVideo {
+  /** VP9 WebM, tried first. */
+  webm: string;
+  /** H.264 MP4, for browsers without VP9. */
+  mp4: string;
+  /** A still from the clip, shown before it plays. */
+  poster: string;
+  width: number;
+  height: number;
+  /** What the clip shows, in words. Shown under it as the caption. */
+  caption: string;
+  /** Where clicking the clip goes, e.g. the live demo. */
+  href?: string;
+}
+
+/** One measured result with a short label, e.g. "Collision check". */
+export interface LabelledResult {
+  label: string;
+  text: string;
+}
+
 export interface Project {
   /** Short name, used as a run-in heading ("Listen Popup."). */
   name: string;
@@ -72,10 +97,15 @@ export interface Project {
   links: Link[];
   /** Your own photo or screenshot. Without one, the entry is text only. */
   image?: ProjectImage;
+  /** A demo clip, shown full width above the project's text. Takes the place of `image`. */
+  video?: ProjectVideo;
   /** Rendered as "My part: …". */
   role?: string;
-  /** Rendered as "Result: …". Name the metric and the dataset. */
-  result?: string;
+  /**
+   * One result is rendered as "Result: …". Several, each with a label, are
+   * listed under the entry. Name the metric and the dataset.
+   */
+  result?: string | LabelledResult[];
   /** Rendered as "Users: …". */
   users?: string;
   /** Rendered as "Paper: …", e.g. "Title, MJAA 2026". */

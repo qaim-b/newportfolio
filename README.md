@@ -35,8 +35,15 @@ Everything the page says is in `content/site.ts`; the shapes are in
   Projects. `tier` chooses a full entry (`featured`) or a one-liner (`smaller`).
 - **Project facts**: `role`, `result`, `users` and `paper` render as
   "My part: …", "Result: …", "Users: …" and "Paper: …" once filled in.
+  For several results, give `result` a list of `{ label, text }`; they are
+  listed under the entry like the Skills list.
 - **Project photos**: put the file in `public/images/` and set `image` on the
   project. Without one, the entry is text only.
+- **Project videos**: put a VP9 WebM, an H.264 MP4 and a poster still in
+  `public/projects/<name>/` and set `video` on the project. The clip runs
+  across the page under the title, plays muted and looping while on screen,
+  and pauses when scrolled away; with reduced motion it shows the poster and
+  the player controls instead. Keep the MP4 under about 4 MB.
 - **Papers**: add to `papers`; the section heading becomes
   "Education and papers" automatically.
 - The comment at the top of `content/site.ts` lists facts still to fill in.
@@ -60,10 +67,12 @@ components/
   Intro.tsx            # Portrait, name, bio, contact links
   News.tsx, Projects.tsx, BuildingNow.tsx,
   Experience.tsx, Education.tsx, Skills.tsx
+  ProjectVideo.tsx     # Demo clip: plays on screen, respects reduced motion
   Section.tsx, DatedList.tsx, ProjectLinks.tsx, Rich.tsx   # Shared pieces
   SiteHeader.tsx, SiteFooter.tsx
 public/
   images/portrait.jpg  # Portrait
+  projects/arm/        # Arm project clip (WebM, MP4) and poster
 ```
 
 ## Deployment
