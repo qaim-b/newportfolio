@@ -77,9 +77,10 @@ export const news: NewsItem[] = [
 ];
 
 /**
- * Shipped projects show under Projects; in-progress ones under Building now.
- * Featured projects with a `page` get their own page at /projects/<slug>.
- * The MIT guide asks for three or four main projects, so four are featured.
+ * Shipped projects show under Projects, in this order; in-progress ones under
+ * Building now, and planned ones under "Next" there. Projects with a `page`
+ * get their own page at /projects/<slug>. The MIT guide asks for three or four
+ * main projects; five are featured for now.
  */
 export const projects: Project[] = [
   {
@@ -244,37 +245,285 @@ export const projects: Project[] = [
       ],
     },
   },
+  // Every number in this entry comes from the robot-control-server repo, which is private,
+  // so there's no code link. The file each number is from is named next to it, as a path
+  // from that repo's root.
   {
-    name: 'Turtlebot companion',
-    title: 'A Turtlebot3 that reads mood from heart rate and remembers past conversations',
+    name: 'Robot control server',
+    title: 'Robot control server: the arm project run as a 1 kHz service, with a network API and safe stops',
     status: 'shipped',
     tier: 'featured',
+    // 19 of 20: docs/results/m5_summary.md ("jobs done": 9 / 10 and 10 / 10).
     summary:
-      'A companion robot for care homes, where residents often go without supportive conversation. It reads mood from heart rate, remembers earlier chats and talks back through Gemini.',
-    stack: 'Python, Turtlebot3, pulse sensor, Gemini API, speech-to-text and text-to-speech',
-    links: [{ label: 'Code', href: 'https://github.com/qaim-b/ElderlyTurtlebotCompanions' }],
-    // TODO(owner): `role` (solo, or your part in the team), `result` (one measured result),
-    // and a 60-second video as a link labelled "Video". A photo of the robot as `image`.
+      'The arm project’s planner and controller, run as a server the way a real robot controller runs. A client sends one job over the network and the simulated UR5e clears the kitchen counter, tracked at 1 kHz with computed torque, while the simulation runs as a separate process on the other end of shared memory. Over ten random kitchens, each run two ways, the whole job finished 19 times out of 20. The one failure came from the server’s own check for late control cycles, on a laptop that isn’t a real-time machine.',
+    role: 'Solo project.',
+    stack: 'C++20 on Linux, ZeroMQ, msgpack, MuJoCo, Docker; a WebSocket bridge to the arm project’s 3D viewer',
+    links: [],
     page: {
-      slug: 'turtlebot-companion',
-      // TODO(owner): `learned` (what the project taught you) and `goal` (team size, timeline,
-      // and whether it was tried in a care home or only in the lab).
+      slug: 'robot-control-server',
+      targets: {
+        intro:
+          'Each milestone in the plan had acceptance checks, and each check has a script whose output is saved with the code. These numbers are copied from those files. Every run so far was on a laptop, in Docker on WSL2, which isn’t a real-time kernel. That is why the last two rows are still open.',
+        table: {
+          head: ['Check', 'Target', 'Measured'],
+          rows: [
+            // docs/results/m3_summary.md, section 2 (kill the plant)
+            ['Kill the simulator process: the server faults', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+            // docs/results/m3_summary.md, section 2 (kill the server)
+            ['Kill the server: the simulator brakes the arm', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+            // docs/results/m3_summary.md, section 3 (writer process + reader processes)
+            ['Half-written messages read from shared memory: one writer process, two readers, 100 million messages', 'None', 'None in 110,531,714 reads'],
+            // docs/notes/M2-lock-free.md, "10⁸-operation stress"; docs/results/lockfree/stress_tsan.json
+            ['Lock-free queue and seqlock, 10⁸ operations each under ThreadSanitizer', 'No data race, nothing out of order or torn', 'None found'],
+            // docs/results/m4_fuzz.txt
+            ['Fuzzing the API’s message decoder with libFuzzer, ASan and UBSan', 'No crash', 'None in 717,778 inputs'],
+            // docs/results/m6_fault_injection.md
+            ['Fault-injection tests end in their documented state', 'All of them', '5 of 5'],
+            // docs/results/m7_logger.md, row rate_1khz_disk_cpu_stress
+            ['Binary log at 1 kHz, with the disk and CPUs under stress', 'No records dropped', '0 of 30,000 dropped'],
+            // docs/results/m5_summary.md; docs/notes/M5-job-pipeline.md, "Known gaps"
+            ['Whole kitchen job over the API, 10 random kitchens, each run two ways', 'All done, no late cycles', 'Not met: 19 of 20 done, and every run had late cycles'],
+            // Targets: PLAN.md, M1. Only WSL2 runs exist: docs/results/jitter/summary.md.
+            ['Wake-up latency on a real-time (PREEMPT_RT) kernel', 'Worst under 100 µs, 99.9% under 50 µs', 'Not measured yet'],
+          ],
+        },
+      },
+      learned: [
+        // 1,834 trips: docs/results/m3_summary.md, "Link health" (plant-lost events, tolerance 1).
+        // 100 and 102 cycles: docs/notes/M5-job-pipeline.md, "Stale tolerance 100 on this VM".
+        'Several lessons were about the machine rather than the code. Every run here was on WSL2 in Docker, where the virtual machine sometimes stalls for tens of milliseconds. With the check for a dead simulator set to trip after one missed cycle, it tripped 1,834 times in a 60 s run with nothing wrong. Jobs needed a tolerance of 100 cycles on this machine, so a dead simulator now takes up to 102 cycles to notice instead of 3. Both numbers are written down, not just the better one.',
+        // 22 to 282 late cycles per job and 57.3 µs: docs/results/m5_summary.md.
+        // 34, 90 and 170 in 42 s, wake-ups up to 27 ms late: docs/results/m5_idle_baseline.txt.
+        'Before blaming the code for late cycles, measure the machine with nothing running. Every kitchen run had late cycles, 22 to 282 per job. The same processes with no job at all had 34, 90 and 170 in 42 s, from wake-ups up to 27 ms late, while the loop’s own work took at most 57.3 µs at the 99th percentile. So the late cycles come from the machine, and a claim of none has to wait for a real-time kernel.',
+        // 2.15 s: docs/results/m5_summary.md ("idle gaps per job", median 2.147 s without pipelining).
+        'It pays to check what a change buys and what it doesn’t. Preparing the next motion while the arm plays the current one cut the time the arm stood waiting from 2.15 s per job to none. It didn’t change the time from command to first motion, because both ways plan the whole job’s paths before the arm moves. Shortening that would need the arm project’s sequencer to hand over the first item’s plan early.',
+      ],
       skills: [
-        'Python on a Turtlebot3',
-        'Heart-rate variability (pNN50) from a pulse sensor',
-        'Replies from an LLM through the Gemini API',
-        'Speech-to-text and text-to-speech',
+        'C++20 on Linux, built in Docker with gcc and clang, and tested under ASan, UBSan and ThreadSanitizer',
+        'A 1 kHz real-time loop: SCHED_FIFO, CPU pinning, locked memory, and a guard that aborts on any heap allocation inside it',
+        'Lock-free single-producer, single-consumer ring buffers and a seqlock',
+        'Shared memory between processes (shm_open, mmap), laid out like a fieldbus',
+        'A ZeroMQ API in msgpack, with safe retries and a BUSY reply instead of blocking, fuzzed with libFuzzer',
+        'A safety state machine with a heartbeat watchdog, a controlled stop and an emergency brake',
+        'Streaming 1 kHz trajectory samples to the loop and tracking them with computed torque',
+        'A WebSocket server written from RFC 6455, feeding forward kinematics to a browser viewer',
+        'Prometheus metrics, and a binary log with a replay script',
+      ],
+      // TODO(owner): timeline (the months you started and finished) and one line on why you picked this project.
+      goal: [
+        'The arm project plans and controls one kitchen run inside a single program. A real arm is run differently. Its controller keeps a 1 kHz loop on time for as long as the robot is on, takes jobs from other programs over the network, and has to stop the arm safely when whatever is on the other end goes quiet. The server is that controller, built around the arm project, which it pulls in at a fixed commit.',
+        'The arm is the same simulated UR5e in the same kitchen, run by MuJoCo in its own process, so the server talks to it the way it would talk to a robot over a fieldbus. Two rules came with the plan. The real-time loop never blocks: no heap allocation, lock, file or socket call, or unbounded work inside it, and tests enforce that. And every number in the docs comes from a script whose output is saved with the code, along with the machine and kernel it ran on.',
       ],
       details: {
-        heading: 'How it works',
-        list: [
-          'A pulse sensor gives the heart-rate variability, and the robot turns pNN50 into a mood estimate.',
-          'Earlier chats are kept in a memory database, so the robot can bring them back up.',
-          'Gemini writes the reply. Speech-to-text listens, and text-to-speech answers.',
-          'A face display shows the robot’s mood.',
-          'Each session is logged to a dashboard for research.',
+        heading: 'How it came together',
+        steps: [
+          {
+            heading: 'A loop that keeps time, and shows how well',
+            text: [
+              'The control loop has its own thread at 1 kHz. It asks Linux for the real-time scheduler, a CPU of its own and memory locked in RAM, then wakes at absolute times. Inside the loop, a fixed histogram records how late each wake-up was without allocating anything. In debug and test builds any allocation on the loop’s thread aborts the process, so the rule against allocating is a test, not a promise.',
+              // 33.8 µs and 10.8 ms (10,835.9 µs): docs/results/jitter/summary.md, Idle row.
+              'On the laptop, the results show why a real-time kernel matters. With nothing else running, the median wake-up was 33.8 µs late, but the worst was 10.8 ms. The targets apply only on a PREEMPT_RT kernel, and that run hasn’t happened yet.',
+            ],
+          },
+          {
+            heading: 'Handing data between threads without locks',
+            text: [
+              'The loop can’t wait on a lock, but it has to take commands from the network side and publish the arm’s state back. A ring buffer with one producer and one consumer carries commands and trajectory samples in order, and says “full” at once instead of waiting. A seqlock carries the state: the loop rewrites it every cycle, and a reader that catches a write halfway through just copies again.',
+              // 7.7 and 105: docs/results/lockfree/queue_compare.md.
+              // Negative control: docs/results/lockfree/tsan_negative_control.txt.
+              'Against a mutex and std::queue on the same messages, the ring moved 7.7 times as many per second, with a 99th-percentile latency 105 times lower. A copy of the ring with every acquire and release weakened to relaxed fails under ThreadSanitizer straight away, which shows the stress test can catch the bug it’s there for.',
+            ],
+          },
+          {
+            heading: 'The arm in a separate process',
+            text: [
+              'The simulated arm runs in its own process, stepping MuJoCo at 1 kHz. It shares one block of memory with the server, with a fixed layout like the cyclic exchange of an industrial fieldbus: commands one way, joint angles, speeds and a status word the other, each stamped with a sequence number. If the server dies, the simulator holds a brake. If the simulator dies, the server faults.',
+              // 20 trials, 3 cycles; 100 million messages, 110,531,714 reads: docs/results/m3_summary.md.
+              'Killing either side with SIGKILL was caught within 3 cycles in all 20 trials each way. In the stress run, a writer process sent 100 million messages while two reader processes made 110,531,714 reads, and none of them saw a half-written message.',
+            ],
+          },
+          {
+            heading: 'An API that answers instead of waiting',
+            text: [
+              // 250 a second: docs/notes/M4-api.md, section 1.
+              'Clients talk to the server over ZeroMQ, in msgpack: requests and replies on one socket, and the arm’s state 250 times a second on another. A retry with the same request id is answered from a cache, so a lost reply never runs a job twice. When the job queue is full the answer is BUSY at once, and a subscriber that stops reading loses only its own messages.',
+              // 50 clients, 10,000 requests/s, 267 µs median, 2.98 ms p99: docs/results/m4_loadgen.csv, row getstate_10000.
+              'With 50 clients sending 10,000 requests a second, the median reply took 267 µs and the 99th percentile 2.98 ms, on the same shared laptop.',
+              // The 2⁶⁴ bug: docs/notes/M4-api.md, "Fuzzing". 717,778 inputs: docs/results/m4_fuzz.txt.
+              'The fuzzer found one real bug on its first run. A reply holding exactly 2⁶⁴ went into the msgpack library, which packs whole-number doubles as integers, and its range check let 2⁶⁴ through to a conversion that is undefined behaviour. The fix was to write every float as a float64 in the project’s own encoder. The input is kept as a regression test, and the recorded run after the fix got through 717,778 inputs without a crash.',
+            ],
+          },
+          {
+            heading: 'Stopping the arm',
+            text: [
+              // Seven states, 100 ms heartbeat: docs/notes/M6-safety.md, "What it does".
+              'Every cycle, the controller is in one of seven states, and the moves between them come from a table with a unit test for each. If the client’s heartbeat stops for 100 ms while the arm moves, the server makes a controlled stop: each joint slows at its own rate so that they all stop together, in the direction they were moving. The emergency stop brakes instead, as hard as the torque limit allows. It skips every queue, as a counter that the next cycle reads, so a full queue can’t delay it.',
+              // 315 ms vs 314.1 predicted, 93 ms vs 93.4: docs/results/m6_stop_table.md, 100% rows.
+              'At full speed, the controlled stop took 315 ms and the brake 93 ms, both within 1 ms of the predicted time. Those were measured on the simple stand-in arm used for the safety tests, which has no gravity or friction.',
+            ],
+          },
+          {
+            heading: 'The kitchen job over the API',
+            text: [
+              // 81 motions: docs/results/m5_summary.md ("motions per job").
+              'A client sends RunJob, and a planner thread plans the whole kitchen with the arm project’s sequencer: the order, a shelf spot for each item, and the moves between them. Each of the job’s 81 motions is then timed with TOPP-RA and cut into 1 kHz samples, which reach the control loop through a ring of chunks allocated once at start-up. The loop plays one sample per cycle and tracks it with the arm project’s computed-torque controller, with the held item’s mass added to the model.',
+              'Prepared one at a time, each motion waits for the previous one to end, and the arm stands still in between. Prepared ahead, the planner thread works on the next motions while the arm plays the current one. The bench runs the same ten random kitchens both ways.',
+            ],
+            table: {
+              head: ['', 'Prepared one at a time', 'Prepared ahead'],
+              // All rows: docs/results/m5_summary.md, "Per mode".
+              rows: [
+                ['Jobs done', '10 of 10', '9 of 10'],
+                ['Items placed', '80 of 80', '77 of 80'],
+                ['Time standing still between motions, per job (median)', '2.15 s', '0 s'],
+                ['Longest single wait', '358 ms', '0 ms'],
+                ['Whole job, first motion to done (median)', '43.27 s', '40.78 s'],
+                ['Command to first motion (median)', '0.54 s', '0.58 s'],
+              ],
+              caption: 'Ten random kitchens, eight items each, 81 motions per job. Release build on WSL2, which isn’t a real-time kernel.',
+            },
+            after: [
+              // 51 of 81, five in a row: docs/notes/M5-job-pipeline.md, "How we know it works".
+              'The failed run ended in a fault after 51 of its 81 motions, when five cycles in a row came late and the safety layer stopped trusting its own timing. That is the check working on a machine that stalls, but it is still a failed job.',
+            ],
+          },
+          {
+            heading: 'Watching it live in the arm project’s viewer',
+            text: [
+              // 60 a second, about 600 lines: docs/notes/bridge-live-viewer.md, sections 1 and 3.
+              'A separate process, the bridge, connects the server to the arm project’s browser viewer over WebSocket. It works out where each link of the arm is 60 times a second, streams the items’ positions too, and turns the page’s buttons into API calls: send a job, stop, emergency stop and reset. The emergency stop has its own connection, so it never waits behind a job. The WebSocket server is about 600 lines written in the project from RFC 6455, and it is fuzzed as well.',
+              // 4.0 ms, 0.15 s, 7.5 ms, 16 ms: docs/results/m5_demo_check.txt.
+              'A script that speaks the viewer’s protocol checked the whole stack from the Windows host. A job was acknowledged in 4.0 ms and the arm was moving 0.15 s later. After an emergency stop, the stopped status arrived 7.5 ms after the command, and the arm was still 16 ms after it.',
+            ],
+          },
         ],
       },
+      notDone: [
+        // 102 cycles: docs/notes/M5-job-pipeline.md, "Known gaps".
+        'Nothing has run on a real-time kernel yet, so the latency targets are unmeasured and the check for no late cycles isn’t met. On this laptop a dead simulator is noticed after up to 102 cycles instead of 3, because the tolerance had to go up. The stop times above come from the stand-in arm and haven’t been measured again on the MuJoCo arm.',
+        'A stop slows each joint where it is rather than along the planned path. The API can’t yet say whether a job finished, failed or was aborted; that is only in the server’s log. There is no collision detection while the arm moves, and no replanning if an item moves during a job.',
+      ],
+    },
+  },
+  // Every number in this entry comes from the Yomu repo, which is private, so there's no
+  // code link. The file each number is from is named next to it, from that repo's root.
+  {
+    name: 'Yomu',
+    title: 'Yomu: Japanese letters from city hall, explained in plain English',
+    status: 'shipped',
+    tier: 'featured',
+    // Not deployed, eval not run: README.md ("Status"), docs/results/eval_PENDING.md.
+    summary:
+      'You photograph a Japanese letter from city hall or the tax office, and Yomu tells you in English what it is, what you have to do, by when and how much. Each upload goes through a job queue in Postgres, and the page follows it live from queued to reading, explaining and done. The Go backend and the Next.js web app run end to end, but Yomu isn’t online yet. Every run so far has used an offline stand-in for the model, so there are no numbers yet for how well it reads a letter.',
+    role: 'Solo project.',
+    stack: 'Go, Postgres, Next.js, TypeScript, Claude API',
+    links: [],
+    page: {
+      slug: 'yomu',
+      targets: {
+        intro:
+          'The plan set targets for the parts that can be measured without the model, and these numbers are copied from the saved test and benchmark output. Measuring how well Yomu reads a letter needs the model and an API key, so the last row is still open.',
+        table: {
+          head: ['Check', 'Target', 'Measured'],
+          rows: [
+            // docs/results/go-checks-2026-12-16.txt, TestEightWorkersThousandJobs
+            ['Job queue: 8 workers, 1,000 jobs', 'Every job runs once, none lost', 'Every job ran once, none lost'],
+            // docs/results/go-checks-2026-12-16.txt, TestKilledWorkerJobIsReclaimedAfterLease
+            ['A worker process killed with SIGKILL mid-job', 'Its job is claimed again once the lease runs out', 'Claimed again 930 ms after the kill'],
+            // docs/results/web_lighthouse.md (30 runs: 3 pages, 2 form factors, 5 runs each)
+            ['Lighthouse accessibility, landing and result pages', '90 or more', '100 in all 30 runs'],
+            // docs/results/web_lighthouse.md, desktop medians
+            ['Lighthouse performance on desktop', '90 or more', 'Medians 95, 99 and 100'],
+            // docs/results/web_lighthouse.md, mobile medians
+            ['Lighthouse performance on a phone', '90 or more', 'Not met: medians 71, 77 and 83'],
+            // docs/results/eval_PENDING.md
+            ['Reading accuracy on 33 synthetic letters', 'Measured and saved', 'Not run yet: needs an API key'],
+          ],
+        },
+      },
+      learned: [
+        // docs/results/web-e2e-2026-12-17.md, "Integration problems found, and what was done".
+        'Tests against a mock can pass while the real app is wrong. The web app was built against a mock API that served six sample letters of its own. Against the real backend, the links to one sample led nowhere, because the API had no letter with that id, and some of the page copy described the mock’s letters instead of the real ones. The fix was to make the mock read the API’s own sample data, so both sides test the same letters.',
+        // 17 failures, all 429: docs/results/web-e2e-2026-12-17.md, "Run 1: why 17 tests failed".
+        'A limit that works can still fail a test run, and point at a real problem on the way. The first full run against the real backend failed 17 tests, and every one was a sign-in link refused by the per-address rate limit. The web app forwards every request to the API, so the API sees one address for everyone, and in production all users would share that one limit. The tests passed with only that limit raised. The shared limit is still open.',
+        // 405, 390, 365, 358 and 320 px: docs/notes/frontend-design.md, section 7.
+        'Text isn’t the same width on every machine. CI on Linux found a page 405 px wide on a 390 px phone. The header’s links didn’t wrap, and on Windows that row already needed 365 of the 358 px it had; Linux draws the same text a little wider. The links now wrap under the name when they don’t fit, and a test draws every page in a deliberately wide stand-in font at 390 and 320 px and fails if anything runs past the edge.',
+      ],
+      skills: [
+        'Go: an HTTP API and a worker, tested with the race detector against real Postgres',
+        'A job queue in Postgres: FOR UPDATE SKIP LOCKED, leases with heartbeats, fencing tokens and retries with backoff',
+        'Live status over server-sent events, woken by Postgres LISTEN/NOTIFY',
+        'Structured output from Claude with a JSON schema, checked by the server, with one repair',
+        'Next.js and TypeScript, with the API client generated from an OpenAPI 3.1 contract',
+        'Passwordless sign-in by e-mail link, server-side sessions and rate limits',
+        'Playwright end-to-end tests with axe accessibility checks, at phone and desktop widths',
+        'Docker Compose for the whole stack, and CI on GitHub Actions',
+      ],
+      // TODO(owner): timeline (the months you started and finished) and one line on why you picked this project.
+      goal: [
+        'Letters about tax, pension, health insurance and NHK arrive in Japanese, and missing one can cost money. Yomu is for people living in Japan who can’t read them, such as international students and foreign workers. The aim is a page anyone can try on a sample letter without signing up, then use for their own letters from a phone.',
+        // 24 hours: README.md, "Privacy".
+        'One person has to be able to run it, so Postgres is the only dependency: it holds the data, the job queue and the uploaded files, which are deleted 24 hours after upload. Every letter in the repository is synthetic, with invented names, addresses and amounts. No real letter is used or stored.',
+      ],
+      details: {
+        heading: 'How it came together',
+        steps: [
+          {
+            heading: 'A job queue in the same database',
+            text: [
+              // 60 s lease: docs/notes/backend-queue.md, "Leases and heartbeats".
+              'An upload doesn’t wait for the model. The API saves the files, the letter and a job in one transaction and answers at once. A worker claims the job with FOR UPDATE SKIP LOCKED, so eight workers take eight different jobs instead of queuing behind one row. Each claim is a 60-second lease that a heartbeat keeps extending. If a worker dies, the lease runs out and another worker picks the job up.',
+              'The awkward case is a worker that was only paused. It wakes after someone else has claimed its job again and tries to save its old work. Every claim gets a fresh token and every write after it checks the token, so the stale worker’s writes match nothing. The result is saved in the same transaction that completes the job, so a job that runs twice still leaves one result.',
+              // 400 letters, 50.3 letters/s, none failed: docs/results/loadcheck-2026-12-16.md.
+              'With the model replaced by an instant stand-in, 400 letters went through the whole stack at 50.3 letters a second, and none failed. That measures the API, the queue and the worker on a shared laptop. The real model would add seconds per letter.',
+            ],
+          },
+          {
+            heading: 'Reading the letter',
+            text: [
+              // Up to 8 terms: README.md, "What it does".
+              'The worker sends the pages to Claude in one request with a JSON schema: the kind of letter, the sender, a short summary, the things to do with their deadlines and amounts, how urgent it is, and up to 8 Japanese terms with their readings. The server then checks what a schema can’t, such as dates that exist and payments that have an amount. A bad answer gets one chance to repair itself. After that the job fails and goes back to the queue.',
+              // 33 letters: docs/results/eval_PENDING.md.
+              'Every test, CI run and demo uses an offline extractor that returns hand-written answers, so nothing depends on reaching the model. It also means nothing yet says how well the model reads. An evaluation set of 33 synthetic letters is ready, with scans, dim scans, photos taken at an angle and one blurred photo that should be refused, along with a scorer for deadlines, amounts and the actions found. It hasn’t been run, because it needs an API key.',
+            ],
+          },
+          {
+            heading: 'Keeping a My Number out of storage',
+            text: [
+              // 12 digits, 13-digit company numbers, 1 in 11: docs/notes/backend-extraction.md, "My Number redaction".
+              'A My Number is Japan’s 12-digit personal ID number, and some letters show it. Before anything is stored, every text field is scanned for runs of digits in groups, and a 12-digit stretch is removed if its last digit is the right check digit. Phone numbers and 13-digit company numbers stay. When the model says the letter shows a My Number, the check digit isn’t required, so one misread digit doesn’t let it through.',
+              'About 1 in 11 random 12-digit numbers also pass the check, so a payment reference can sometimes be hidden too. For personal data, hiding too much is the safer mistake.',
+            ],
+          },
+          {
+            heading: 'The result, drawn as a payment slip',
+            text: [
+              'The result page looks like a Japanese payment slip, with boxes for what it is, by when, how much and what to do. The deadline sits in date boxes and the amount in digit boxes, and the urgency stamp says what it means in words. The page follows the letter live over server-sent events and falls back to polling. Types for every API call are generated from the OpenAPI file, and CI fails if they fall out of date.',
+              // 390 and 1280 px, WCAG 2.2 A and AA: README.md, "The web app".
+              'Playwright runs every flow at 390 and 1280 px, with axe checking each page against WCAG 2.2 A and AA. The same suite then ran against the real stack: the Go API and worker, Postgres, and a local mail server catching the sign-in e-mails, with the offline extractor in place of the model.',
+            ],
+            table: {
+              head: ['Run', 'Passed', 'Failed', 'Skipped'],
+              // All rows: docs/results/web-e2e-2026-12-17.md, "Results".
+              rows: [
+                ['Against the mock API', '50', '0', '0'],
+                ['Real stack, normal limits', '31', '17', '2'],
+                ['Real stack, sign-in link limit raised', '48', '0', '2'],
+              ],
+              caption: 'Each test runs at both widths. The two skipped tests need a failure that a retry fixes, which only the mock can produce on demand.',
+            },
+            after: [
+              'All 17 failures were sign-in links refused by the rate limit. No test changed between the second and third runs.',
+            ],
+          },
+        ],
+      },
+      notDone: [
+        // docs/results/eval_PENDING.md; deploy/RUNBOOK.md ("prepared, not deployed").
+        'Yomu isn’t deployed. The settings for running the API and worker on Fly.io and a runbook are written, but none of it has been tried on a host. The reading evaluation hasn’t been run either: it needs an API key, so there are no numbers for accuracy, speed or cost per letter. The six demo samples show hand-written answers, and the app marks them that way.',
+        // Mobile medians 71 to 83: docs/results/web_lighthouse.md.
+        'Lighthouse performance on a phone is under the target of 90. Behind the web app’s proxy, every user would share one per-address rate limit until the API is set to trust a forwarded address. The Try again button has been tested only against the mock, not the real API.',
+      ],
     },
   },
   {
@@ -310,35 +559,34 @@ export const projects: Project[] = [
     },
   },
   {
-    name: 'Listen Popup',
-    title: 'Listen Popup: live call captions that never leave your computer',
+    name: 'Turtlebot companion',
+    title: 'A Turtlebot3 that reads mood from heart rate and remembers past conversations',
     status: 'shipped',
     tier: 'featured',
     summary:
-      'A desktop app that captions both sides of a call while you talk. The speech recognition runs on your own machine with whisper.cpp, so it needs no account, API key or cloud.',
-    stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
-    links: [
-      { label: 'Code', href: 'https://github.com/qaim-b/listen-popup' },
-      { label: 'Download', href: 'https://github.com/qaim-b/listen-popup/releases/latest' },
-    ],
-    // TODO(owner): `users` (downloads or active users), `role`, and a screenshot of the
-    // caption window as `image`.
+      'A companion robot for care homes, where residents often go without supportive conversation. It reads mood from heart rate, remembers earlier chats and talks back through Gemini.',
+    stack: 'Python, Turtlebot3, pulse sensor, Gemini API, speech-to-text and text-to-speech',
+    links: [{ label: 'Code', href: 'https://github.com/qaim-b/ElderlyTurtlebotCompanions' }],
+    // TODO(owner): `role` (solo, or your part in the team), `result` (one measured result),
+    // and a 60-second video as a link labelled "Video". A photo of the robot as `image`.
     page: {
-      slug: 'listen-popup',
-      // TODO(owner): `goal` (why you built it and for whom, timeline) and `learned`.
+      slug: 'turtlebot-companion',
+      // TODO(owner): `learned` (what the project taught you) and `goal` (team size, timeline,
+      // and whether it was tried in a care home or only in the lab).
       skills: [
-        'JavaScript desktop app',
-        'Speech recognition on the device with whisper.cpp',
-        'Installers for Windows and macOS',
-        'Checksum-verified model download',
+        'Python on a Turtlebot3',
+        'Heart-rate variability (pNN50) from a pulse sensor',
+        'Replies from an LLM through the Gemini API',
+        'Speech-to-text and text-to-speech',
       ],
       details: {
-        heading: 'What it does',
+        heading: 'How it works',
         list: [
-          'Shows both sides of the call as chat bubbles, word by word.',
-          'One key copies the conversation as Them and Me lines.',
-          'Checks the speech model against a fixed checksum when it downloads.',
-          'Released for Windows 10/11 and Apple-silicon Macs.',
+          'A pulse sensor gives the heart-rate variability, and the robot turns pNN50 into a mood estimate.',
+          'Earlier chats are kept in a memory database, so the robot can bring them back up.',
+          'Gemini writes the reply. Speech-to-text listens, and text-to-speech answers.',
+          'A face display shows the robot’s mood.',
+          'Each session is logged to a dashboard for research.',
         ],
       },
     },
@@ -391,28 +639,81 @@ export const projects: Project[] = [
       { label: 'demo', href: 'https://the-green-pulse-project.streamlit.app/' },
     ],
   },
+  // Building now: released and still being worked on.
   {
-    name: 'Robot control server',
+    name: 'Listen Popup',
+    title: 'Listen Popup: live call captions that never leave your computer',
     status: 'in-progress',
     tier: 'featured',
     summary:
-      'The real-time server that runs a robot arm: a 1 kHz control loop, lock-free queues, a network API with fuzz testing, safety stops and a watchdog, and Prometheus metrics. It now has a shared-memory fieldbus to a separate plant process (the simulated arm), and a WebSocket bridge that streams the arm live into the same 3D viewer as the arm project above. The job pipeline that wires planning and control into the server is in progress.',
-    stack: 'C++20, Linux, ZeroMQ, WebSocket',
+      'A desktop app that captions both sides of a call while you talk. The speech recognition runs on your own machine with whisper.cpp, so it needs no account, API key or cloud. It’s released for Windows and Apple-silicon Macs and still being improved. Planned next: more accurate transcription, then meeting notes and dictation, and correcting misheard words in real time while people are still speaking.',
+    stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
+    links: [
+      { label: 'Code', href: 'https://github.com/qaim-b/listen-popup' },
+      { label: 'Download', href: 'https://github.com/qaim-b/listen-popup/releases/latest' },
+    ],
+    // TODO(owner): `users` (downloads or active users), `role`, and a screenshot of the
+    // caption window as `image`.
+    page: {
+      slug: 'listen-popup',
+      // TODO(owner): `goal` (why you built it and for whom, timeline) and `learned`.
+      skills: [
+        'JavaScript desktop app',
+        'Speech recognition on the device with whisper.cpp',
+        'Installers for Windows and macOS',
+        'Checksum-verified model download',
+      ],
+      details: {
+        heading: 'What it does',
+        list: [
+          'Shows both sides of the call as chat bubbles, word by word.',
+          'One key copies the conversation as Them and Me lines.',
+          'Checks the speech model against a fixed checksum when it downloads.',
+          'Released for Windows 10/11 and Apple-silicon Macs.',
+        ],
+      },
+    },
+  },
+  {
+    // The site calls itself "JAN | Japan Alumni Network". The facts and numbers are the
+    // ones in the JAPI product and solutions engineer entry under `experience` below.
+    name: 'JAN',
+    status: 'in-progress',
+    tier: 'featured',
+    summary:
+      'The Japan Alumni Network’s career platform for international students in Japan. I was its only developer, so I built it by myself: backend, frontend, data and deployment. It grew to 1,000 users, 250 applications and 25 paying customers, and it’s still being worked on.',
+    links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
+  },
+  // Building now, under "Next": planned, not started.
+  {
+    name: 'A kitchen helper anyone can use',
+    status: 'planned',
+    tier: 'featured',
+    summary:
+      'It starts with one standard kitchen at typical sizes; other kitchens, and working out where the arm should stand in yours, come later. On a phone connected to the robot you’d tap an item and a shelf, or just say it, see a preview of the move and press Start or Stop, while a small screen on the front of the robot shows what it’s doing and what comes next. The test is whether someone’s mum can use it without help.',
     links: [],
   },
   {
-    name: 'Yomu',
-    status: 'in-progress',
+    name: 'A card table robot',
+    status: 'planned',
     tier: 'featured',
     summary:
-      'You photograph a Japanese letter from city hall or the tax office, and Yomu tells you in English what the letter is, the deadline, the amount and what to do. Each photo goes through a Postgres-backed job queue, and you see its progress live.',
-    stack: 'Go, Postgres, Next.js, Claude API',
+      'A camera would read each card while the arm shuffles and deals a deck of UNO cards and plays UNO one-on-one against you. It would also play simple games with a standard deck, such as 21 (blackjack). The games go turn by turn, so the arm never has to move fast and can stay slow and safe around your hands.',
+    links: [],
+  },
+  {
+    // TODO(owner): name the first game once it's chosen.
+    name: 'A robot you teach a new game',
+    status: 'planned',
+    tier: 'featured',
+    summary:
+      'You’d write the rules of a game in a plain Markdown file and give it to the robot, which reads them and plays against you. An illegal move or a lost round becomes feedback for reinforcement learning, and you can correct it in the middle of a game, so it gets better from its mistakes. The first game will be a traditional Malaysian one.',
     links: [],
   },
 ];
 
 export const buildingNowIntro =
-  'Two projects I’m in the middle of. They aren’t finished, so there’s no code to link or results to report yet.';
+  'Two projects that are out and still being worked on. Under Next are three planned ones that haven’t started.';
 
 /** Committees and volunteer work, newest first. */
 export const extracurricular: ExperienceEntry[] = [
@@ -560,8 +861,8 @@ export const skills: SkillArea[] = [
       { text: 'Pepper', href: '/projects/pepper-teleoperation' },
       '), sensor processing. Learning now, through the ',
       { text: 'arm project', href: '/projects/arm-motion-control' },
-      ' and the server under ',
-      { text: 'Building now', href: '#building-now' },
+      ' and the ',
+      { text: 'robot control server', href: '/projects/robot-control-server' },
       ': C++, motion planning and real-time control.',
     ],
   },
