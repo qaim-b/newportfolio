@@ -90,7 +90,8 @@ export const news: NewsItem[] = [
  * Shipped projects show under Projects, in this order; in-progress ones under
  * Building now, and planned ones under "Next" there. Projects with a `page`
  * get their own page at /projects/<slug>. The MIT guide asks for three or four
- * main projects; five are featured for now.
+ * main projects; four are featured for now. The kitchen helper is a section
+ * of the arm project's page, not a project of its own.
  */
 export const projects: Project[] = [
   {
@@ -99,7 +100,7 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'featured',
     summary:
-      'A simulated UR5e arm takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. The run takes 41.5 s, and the tool stays within 1.88 mm of where it should be, on an arm with joint friction, sensor noise and a command delay that the controller doesn’t model. Kinematics, collision checking, RRT-Connect planning, TOPP-RA timing, rigid-body dynamics and computed-torque control are all written from scratch in C++20, without robotics libraries. The same planner and controller also run as a 1 kHz server with a network API and an emergency stop.',
+      'A simulated UR5e arm takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. The run takes 41.5 s, and the tool stays within 1.88 mm of where it should be, on an arm with joint friction, sensor noise and a command delay that the controller doesn’t model. Kinematics, collision checking, RRT-Connect planning, TOPP-RA timing, rigid-body dynamics and computed-torque control are all written from scratch in C++20, without robotics libraries. The same planner and controller also run as a 1 kHz server with a network API and an emergency stop, and the kitchen helper adds a phone page that fetches an item from the shelf with a tap and has a STOP button.',
     role: 'Solo project.',
     stack: 'C++20 on Linux, Eigen, MuJoCo, Docker; for the server, ZeroMQ and msgpack; the viewer in TypeScript and Three.js, fed live over WebSocket',
     links: [{ label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' }],
@@ -115,6 +116,15 @@ export const projects: Project[] = [
     },
     page: {
       slug: 'arm-motion-control',
+      contents: [
+        { id: 'results', label: 'Results against the targets', text: 'every check, its target and the measured number' },
+        { id: 'learned', label: 'Lessons', text: 'what the failed checks taught, and the skills used' },
+        { id: 'goal', label: 'The goal', text: 'the shelf-stocking job and the rules for the code' },
+        { id: 'details', label: 'How it came together', text: 'planning, timing and control, one problem at a time' },
+        { id: 'robot-server', label: 'Running it as a robot server', text: 'the same arm behind a 1 kHz server with an API and two ways to stop' },
+        { id: 'kitchen-helper', label: 'Kitchen helper', text: 'a phone page that fetches an item with a tap and stops the arm with one' },
+        { id: 'not-done', label: 'Not done yet', text: 'what the arm still can’t do' },
+      ],
       targets: {
         intro:
           'Each part of the project had a target in its plan and a script that measures it. These numbers are copied from the saved output of those scripts.',
@@ -153,6 +163,7 @@ export const projects: Project[] = [
         'A safety state machine with a heartbeat watchdog, a controlled stop and an emergency brake',
         'A WebSocket server written from RFC 6455, feeding forward kinematics to the viewer',
         'Prometheus metrics, and a binary log with a replay script',
+        'A phone page with large touch targets and one always-visible STOP, timed end to end from the tap to the arm at rest',
       ],
       // TODO(owner): timeline (the months you started and finished) and one line on why you picked this project.
       goal: [
@@ -257,187 +268,185 @@ export const projects: Project[] = [
           },
         ],
       },
-      // Every number in this section comes from the robot-control-server repo, which is
-      // private, so there's no code link. The file each number is from is named next to it,
-      // as a path from that repo's root.
-      extension: {
-        id: 'robot-server',
-        heading: 'Running it as a robot server',
-        intro: [
-          // 19 of 20: docs/results/m5_summary.md ("jobs done": 9 / 10 and 10 / 10).
-          'The same planner and controller also run as a server, the way a real robot controller runs. A client sends one job over the network and the simulated UR5e clears the kitchen counter, tracked at 1 kHz with computed torque, while the simulation runs as a separate process on the other end of shared memory. Over ten random kitchens, each run two ways, the whole job finished 19 times out of 20. The one failure came from the server’s own check for late control cycles, on a laptop that isn’t a real-time machine.',
-          'A real arm’s controller keeps its loop on time for as long as the robot is on, takes jobs from other programs, and has to stop the arm safely when whatever is on the other end goes quiet. The server is that controller, in its own repo, and it pulls in this project at a fixed commit. One rule came with it: the real-time loop never blocks. No heap allocation, lock, file or socket call, or unbounded work happens inside it, and tests enforce that.',
-        ],
-        // Recorded 2026-12-17 from the demo stack (docker/compose.yml, profile demo) through the
-        // hosted viewer's live mode. The stop time in the clip is from the state stream; the
-        // server's own log for that stop says a 36 ms brake from 1.31 rad/s.
-        video: {
-          webm: '/projects/rcs/robot-control-server.webm',
-          mp4: '/projects/rcs/robot-control-server.mp4',
-          poster: '/projects/rcs/robot-control-server-poster.jpg',
-          width: 1600,
-          height: 900,
-          caption:
-            'A recorded session at twice its real speed. The arm project’s browser viewer is connected live to the server, and each item is sent as a job from the Controller panel on the right. After the arm puts the porridge oats on the shelf, the emergency stop is pressed while the arm is moving back. The stream shows it at rest 40 ms later, and Reset clears the stop. The other five items then go on the shelves. The panel readings and the stop time in the corner come from the server’s state stream.',
-        },
-        parts: [
-          {
-            heading: 'The server’s results against its targets',
-            text: [
-              'Each milestone in the server’s plan had acceptance checks, and each check has a script whose output is saved with the code. Every run so far was on a laptop, in Docker on WSL2, which isn’t a real-time kernel. That is why the last two rows are still open.',
-            ],
-            table: {
-              head: ['Check', 'Target', 'Measured'],
-              rows: [
-                // docs/results/m3_summary.md, section 2 (kill the plant)
-                ['Kill the simulator process: the server faults', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
-                // docs/results/m3_summary.md, section 2 (kill the server)
-                ['Kill the server: the simulator brakes the arm', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
-                // docs/results/m3_summary.md, section 3 (writer process + reader processes)
-                ['Half-written messages read from shared memory: one writer process, two readers, 100 million messages', 'None', 'None in 110,531,714 reads'],
-                // docs/notes/M2-lock-free.md, "10⁸-operation stress"; docs/results/lockfree/stress_tsan.json
-                ['Lock-free queue and seqlock, 10⁸ operations each under ThreadSanitizer', 'No data race, nothing out of order or torn', 'None found'],
-                // docs/results/m4_fuzz.txt
-                ['Fuzzing the API’s message decoder with libFuzzer, ASan and UBSan', 'No crash', 'None in 717,778 inputs'],
-                // docs/results/m6_fault_injection.md
-                ['Fault-injection tests end in their documented state', 'All of them', '5 of 5'],
-                // docs/results/m7_logger.md, row rate_1khz_disk_cpu_stress
-                ['Binary log at 1 kHz, with the disk and CPUs under stress', 'No records dropped', '0 of 30,000 dropped'],
-                // docs/results/m5_summary.md; docs/notes/M5-job-pipeline.md, "Known gaps"
-                ['Whole kitchen job over the API, 10 random kitchens, each run two ways', 'All done, no late cycles', 'Not met: 19 of 20 done, and every run had late cycles'],
-                // Targets: PLAN.md, M1. Only WSL2 runs exist: docs/results/jitter/summary.md.
-                ['Wake-up latency on a real-time (PREEMPT_RT) kernel', 'Worst under 100 µs, 99.9% under 50 µs', 'Not measured yet'],
+      extensions: [
+        // Every number in this section comes from the robot-control-server repo, which is
+        // private, so there's no code link. The file each number is from is named next to it,
+        // as a path from that repo's root.
+        {
+          id: 'robot-server',
+          heading: 'Running it as a robot server',
+          intro: [
+            // 19 of 20: docs/results/m5_summary.md ("jobs done": 9 / 10 and 10 / 10).
+            'The same planner and controller also run as a server, the way a real robot controller runs. A client sends one job over the network and the simulated UR5e clears the kitchen counter, tracked at 1 kHz with computed torque, while the simulation runs as a separate process on the other end of shared memory. Over ten random kitchens, each run two ways, the whole job finished 19 times out of 20. The one failure came from the server’s own check for late control cycles, on a laptop that isn’t a real-time machine.',
+            'A real arm’s controller keeps its loop on time for as long as the robot is on, takes jobs from other programs, and has to stop the arm safely when whatever is on the other end goes quiet. The server is that controller, in its own repo, and it pulls in this project at a fixed commit. One rule came with it: the real-time loop never blocks. No heap allocation, lock, file or socket call, or unbounded work happens inside it, and tests enforce that.',
+          ],
+          // Recorded 2026-12-17 from the demo stack (docker/compose.yml, profile demo) through the
+          // hosted viewer's live mode. The stop time in the clip is from the state stream; the
+          // server's own log for that stop says a 36 ms brake from 1.31 rad/s.
+          video: {
+            webm: '/projects/rcs/robot-control-server.webm',
+            mp4: '/projects/rcs/robot-control-server.mp4',
+            poster: '/projects/rcs/robot-control-server-poster.jpg',
+            width: 1600,
+            height: 900,
+            caption:
+              'A recorded session at twice its real speed. The arm project’s browser viewer is connected live to the server, and each item is sent as a job from the Controller panel on the right. After the arm puts the porridge oats on the shelf, the emergency stop is pressed while the arm is moving back. The stream shows it at rest 40 ms later, and Reset clears the stop. The other five items then go on the shelves. The panel readings and the stop time in the corner come from the server’s state stream.',
+          },
+          parts: [
+            {
+              heading: 'The server’s results against its targets',
+              text: [
+                'Each milestone in the server’s plan had acceptance checks, and each check has a script whose output is saved with the code. Every run so far was on a laptop, in Docker on WSL2, which isn’t a real-time kernel. That is why the last two rows are still open.',
+              ],
+              table: {
+                head: ['Check', 'Target', 'Measured'],
+                rows: [
+                  // docs/results/m3_summary.md, section 2 (kill the plant)
+                  ['Kill the simulator process: the server faults', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+                  // docs/results/m3_summary.md, section 2 (kill the server)
+                  ['Kill the server: the simulator brakes the arm', 'Within 3 cycles, 20 trials', '3 cycles at worst, 20 of 20'],
+                  // docs/results/m3_summary.md, section 3 (writer process + reader processes)
+                  ['Half-written messages read from shared memory: one writer process, two readers, 100 million messages', 'None', 'None in 110,531,714 reads'],
+                  // docs/notes/M2-lock-free.md, "10⁸-operation stress"; docs/results/lockfree/stress_tsan.json
+                  ['Lock-free queue and seqlock, 10⁸ operations each under ThreadSanitizer', 'No data race, nothing out of order or torn', 'None found'],
+                  // docs/results/m4_fuzz.txt
+                  ['Fuzzing the API’s message decoder with libFuzzer, ASan and UBSan', 'No crash', 'None in 717,778 inputs'],
+                  // docs/results/m6_fault_injection.md
+                  ['Fault-injection tests end in their documented state', 'All of them', '5 of 5'],
+                  // docs/results/m7_logger.md, row rate_1khz_disk_cpu_stress
+                  ['Binary log at 1 kHz, with the disk and CPUs under stress', 'No records dropped', '0 of 30,000 dropped'],
+                  // docs/results/m5_summary.md; docs/notes/M5-job-pipeline.md, "Known gaps"
+                  ['Whole kitchen job over the API, 10 random kitchens, each run two ways', 'All done, no late cycles', 'Not met: 19 of 20 done, and every run had late cycles'],
+                  // Targets: PLAN.md, M1. Only WSL2 runs exist: docs/results/jitter/summary.md.
+                  ['Wake-up latency on a real-time (PREEMPT_RT) kernel', 'Worst under 100 µs, 99.9% under 50 µs', 'Not measured yet'],
+                ],
+              },
+            },
+            {
+              heading: 'A loop that never waits',
+              text: [
+                'The control loop has its own thread at 1 kHz, with Linux’s real-time scheduler, a CPU of its own and memory locked in RAM. In debug and test builds, any heap allocation on that thread aborts the process, so the rule against allocating is a test and not a promise.',
+                // 7.7 and 105: docs/results/lockfree/queue_compare.md.
+                'Commands and trajectory samples reach the loop through a ring buffer with one producer and one consumer, which says “full” at once instead of waiting. The arm’s state goes back out through a seqlock. Against a mutex and std::queue on the same messages, the ring moved 7.7 times as many per second, with a 99th-percentile latency 105 times lower.',
+                'The simulated arm steps MuJoCo at 1 kHz in a process of its own. It shares one block of memory with the server, laid out like the cyclic exchange of an industrial fieldbus. If the server dies, the simulator holds a brake, and if the simulator dies, the server faults.',
               ],
             },
-          },
-          {
-            heading: 'A loop that never waits',
-            text: [
-              'The control loop has its own thread at 1 kHz, with Linux’s real-time scheduler, a CPU of its own and memory locked in RAM. In debug and test builds, any heap allocation on that thread aborts the process, so the rule against allocating is a test and not a promise.',
-              // 7.7 and 105: docs/results/lockfree/queue_compare.md.
-              'Commands and trajectory samples reach the loop through a ring buffer with one producer and one consumer, which says “full” at once instead of waiting. The arm’s state goes back out through a seqlock. Against a mutex and std::queue on the same messages, the ring moved 7.7 times as many per second, with a 99th-percentile latency 105 times lower.',
-              'The simulated arm steps MuJoCo at 1 kHz in a process of its own. It shares one block of memory with the server, laid out like the cyclic exchange of an industrial fieldbus. If the server dies, the simulator holds a brake, and if the simulator dies, the server faults.',
-            ],
-          },
-          {
-            heading: 'An API, and two ways to stop',
-            text: [
-              // 250 a second: docs/notes/M4-api.md, section 1.
-              // The 2⁶⁴ bug: docs/notes/M4-api.md, "Fuzzing". 717,778 inputs: docs/results/m4_fuzz.txt.
-              'Clients talk to the server over ZeroMQ, in msgpack, and get the arm’s state 250 times a second. A retry with the same request id is answered from a cache, so a lost reply never runs a job twice, and a full job queue gets BUSY back at once. The fuzzer found one real bug on its first run: a reply holding exactly 2⁶⁴ reached a conversion in the msgpack library that is undefined behaviour. The project’s own encoder now writes every float as a float64.',
-              // Seven states, 100 ms heartbeat: docs/notes/M6-safety.md, "What it does".
-              // 315 ms vs 314.1 predicted, 93 ms vs 93.4: docs/results/m6_stop_table.md, 100% rows.
-              'Every cycle, the controller is in one of seven states, with a unit test for each move between them. If the client’s heartbeat stops for 100 ms while the arm moves, the server makes a controlled stop, slowing each joint so they all stop together. The emergency stop brakes as hard as the torque limit allows and skips every queue, so a full queue can’t delay it. At full speed the controlled stop took 315 ms and the brake 93 ms, both within 1 ms of the predicted time. Those were measured on a simple stand-in arm with no gravity or friction.',
-              // 60 a second, about 600 lines: docs/notes/bridge-live-viewer.md, sections 1 and 3.
-              'The clip above comes through a bridge process. It streams the arm to this project’s browser viewer over WebSocket 60 times a second and turns the viewer’s buttons into API calls. The emergency stop has a connection of its own, so it never waits behind a job. The WebSocket server is about 600 lines, written in the project from RFC 6455.',
-            ],
-          },
-          {
-            heading: 'The kitchen job over the API',
-            text: [
-              // 81 motions: docs/results/m5_summary.md ("motions per job").
-              'A client sends RunJob, and a planner thread plans the whole kitchen with this project’s sequencer. Each of the job’s 81 motions is then timed with TOPP-RA and cut into 1 kHz samples, which the loop plays one per cycle and tracks with the computed-torque controller. The bench runs the same ten random kitchens two ways: each motion prepared only once the last one ends, or the next motions prepared while the arm plays the current one.',
-            ],
-            table: {
-              head: ['', 'Prepared one at a time', 'Prepared ahead'],
-              // All rows: docs/results/m5_summary.md, "Per mode".
-              rows: [
-                ['Jobs done', '10 of 10', '9 of 10'],
-                ['Items placed', '80 of 80', '77 of 80'],
-                ['Time standing still between motions, per job (median)', '2.15 s', '0 s'],
-                ['Longest single wait', '358 ms', '0 ms'],
-                ['Whole job, first motion to done (median)', '43.27 s', '40.78 s'],
-                ['Command to first motion (median)', '0.54 s', '0.58 s'],
+            {
+              heading: 'An API, and two ways to stop',
+              text: [
+                // 250 a second: docs/notes/M4-api.md, section 1.
+                // The 2⁶⁴ bug: docs/notes/M4-api.md, "Fuzzing". 717,778 inputs: docs/results/m4_fuzz.txt.
+                'Clients talk to the server over ZeroMQ, in msgpack, and get the arm’s state 250 times a second. A retry with the same request id is answered from a cache, so a lost reply never runs a job twice, and a full job queue gets BUSY back at once. The fuzzer found one real bug on its first run: a reply holding exactly 2⁶⁴ reached a conversion in the msgpack library that is undefined behaviour. The project’s own encoder now writes every float as a float64.',
+                // Seven states, 100 ms heartbeat: docs/notes/M6-safety.md, "What it does".
+                // 315 ms vs 314.1 predicted, 93 ms vs 93.4: docs/results/m6_stop_table.md, 100% rows.
+                'Every cycle, the controller is in one of seven states, with a unit test for each move between them. If the client’s heartbeat stops for 100 ms while the arm moves, the server makes a controlled stop, slowing each joint so they all stop together. The emergency stop brakes as hard as the torque limit allows and skips every queue, so a full queue can’t delay it. At full speed the controlled stop took 315 ms and the brake 93 ms, both within 1 ms of the predicted time. Those were measured on a simple stand-in arm with no gravity or friction.',
+                // 60 a second, about 600 lines: docs/notes/bridge-live-viewer.md, sections 1 and 3.
+                'The clip above comes through a bridge process. It streams the arm to this project’s browser viewer over WebSocket 60 times a second and turns the viewer’s buttons into API calls. The emergency stop has a connection of its own, so it never waits behind a job. The WebSocket server is about 600 lines, written in the project from RFC 6455.',
               ],
-              caption: 'Ten random kitchens, eight items each, 81 motions per job. Release build on WSL2, which isn’t a real-time kernel.',
             },
-            after: [
-              // 51 of 81, five in a row: docs/notes/M5-job-pipeline.md, "How we know it works".
-              'The failed run ended in a fault after 51 of its 81 motions, when five cycles in a row came late and the safety layer stopped trusting its own timing. That is the check working on a machine that stalls, but it is still a failed job. Preparing ahead also left the time from command to first motion where it was, because both ways plan the whole job before the arm moves.',
-            ],
-          },
-          {
-            heading: 'What the server taught',
-            text: [
-              // 1,834 trips: docs/results/m3_summary.md, "Link health" (plant-lost events, tolerance 1).
-              // 100 and 102 cycles: docs/notes/M5-job-pipeline.md, "Stale tolerance 100 on this VM".
-              'Several lessons were about the machine rather than the code. WSL2 sometimes stalls for tens of milliseconds. With the check for a dead simulator set to trip after one missed cycle, it tripped 1,834 times in a 60 s run with nothing wrong. Jobs needed a tolerance of 100 cycles on this machine, so a dead simulator now takes up to 102 cycles to notice instead of 3.',
-              // 22 to 282 late cycles per job and 57.3 µs: docs/results/m5_summary.md.
-              // 34, 90 and 170 in 42 s, wake-ups up to 27 ms late: docs/results/m5_idle_baseline.txt.
-              'Before blaming the code for late cycles, measure the machine with nothing running. Every kitchen run had late cycles, 22 to 282 per job. The same processes with no job at all had 34, 90 and 170 in 42 s, from wake-ups up to 27 ms late, while the loop’s own work took at most 57.3 µs at the 99th percentile. The late cycles come from the machine, and a claim of none has to wait for a real-time kernel.',
-            ],
-          },
-          {
-            heading: 'What the server can’t do yet',
-            text: [
-              'Nothing has run on a real-time kernel yet, so the latency targets are unmeasured and the check for no late cycles isn’t met. The stop times come from the stand-in arm and haven’t been measured again on the MuJoCo arm. A stop slows each joint where it is rather than along the planned path. The API can’t yet say whether a job finished, failed or was aborted; that is only in the server’s log. There is no collision detection while the arm moves, and no replanning if an item moves during a job.',
-            ],
-          },
-        ],
-      },
-      notDone: [
-        'The full run has been done on one seed so far, and the plan asks for ten. The controller is given each item’s true mass instead of estimating it from joint torques. There’s also no contact detection yet, either to let go of an item when it touches the shelf or to stop on an unexpected hit. Those are next.',
-      ],
-    },
-  },
-  // Every number in this entry comes from the arm-motion-control and robot-control-server
-  // repos (both private, so no code link). The file each number is from is named next to it.
-  {
-    name: 'Kitchen helper',
-    title: 'Kitchen helper: fetch from the shelf with a tap, stop with a tap',
-    status: 'shipped',
-    tier: 'featured',
-    // 40 of 40: amc docs/results/kitchen_helper/fetch_summary.txt. 16 of 16:
-    // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt. 80.5 ms: amc docs/results/kitchen_helper/phone_stop.json.
-    summary:
-      'The arm project, turned into something a person at home could use. A phone page mounted on the robot lists what is on the shelves; tap Rice and the simulated UR5e fetches it to the counter, through the robot server’s job API. Every item was fetched 40 times out of 40 in the simulator and 16 out of 16 through the full server. A big red STOP on the phone stopped the moving arm in 6 presses out of 6, at rest 80.5 ms after the tap at the median.',
-    role: 'Solo project.',
-    stack: 'C++20, MuJoCo, the robot server’s ZeroMQ job API, a phone page in TypeScript',
-    links: [],
-    video: {
-      webm: '/projects/kitchen/kitchen_helper.webm',
-      mp4: '/projects/kitchen/kitchen_helper.mp4',
-      poster: '/projects/kitchen/kitchen_helper_poster.jpg',
-      width: 1600,
-      height: 900,
-      caption:
-        'A recorded session at 1.5 times its real speed. Every request and the STOP were pressed on the phone page, shown bottom left. The arm brings the rice and the tea to the counter, then STOP is pressed while it is getting the cereal. The box at the bottom shows the time from the stop to the first streamed state with every joint still.',
-    },
-    page: {
-      slug: 'kitchen-helper',
-      targets: {
-        intro: 'Measured in the simulator, on one laptop, with the phone page and the server on the same machine.',
-        table: {
-          head: ['Check', 'Measured'],
-          rows: [
-            // amc docs/results/kitchen_helper/fetch_summary.txt
-            ['Single fetches, 8 items × 5 seeds, simulator', '40 of 40'],
-            // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt
-            ['Fetches through the full robot server', '16 of 16, median job 5.24 s'],
-            ['Tap to first motion', '0.05 to 0.15 s'],
-            // amc docs/results/kitchen_helper/phone_stop.json
-            ['STOP presses that stopped the arm', '6 of 6'],
-            ['STOP tap to the server’s reply', '15.4 ms median, 16.4 ms worst'],
-            ['STOP tap to the phone showing the arm at rest', '80.5 ms median, 94.8 ms worst'],
+            {
+              heading: 'The kitchen job over the API',
+              text: [
+                // 81 motions: docs/results/m5_summary.md ("motions per job").
+                'A client sends RunJob, and a planner thread plans the whole kitchen with this project’s sequencer. Each of the job’s 81 motions is then timed with TOPP-RA and cut into 1 kHz samples, which the loop plays one per cycle and tracks with the computed-torque controller. The bench runs the same ten random kitchens two ways: each motion prepared only once the last one ends, or the next motions prepared while the arm plays the current one.',
+              ],
+              table: {
+                head: ['', 'Prepared one at a time', 'Prepared ahead'],
+                // All rows: docs/results/m5_summary.md, "Per mode".
+                rows: [
+                  ['Jobs done', '10 of 10', '9 of 10'],
+                  ['Items placed', '80 of 80', '77 of 80'],
+                  ['Time standing still between motions, per job (median)', '2.15 s', '0 s'],
+                  ['Longest single wait', '358 ms', '0 ms'],
+                  ['Whole job, first motion to done (median)', '43.27 s', '40.78 s'],
+                  ['Command to first motion (median)', '0.54 s', '0.58 s'],
+                ],
+                caption: 'Ten random kitchens, eight items each, 81 motions per job. Release build on WSL2, which isn’t a real-time kernel.',
+              },
+              after: [
+                // 51 of 81, five in a row: docs/notes/M5-job-pipeline.md, "How we know it works".
+                'The failed run ended in a fault after 51 of its 81 motions, when five cycles in a row came late and the safety layer stopped trusting its own timing. That is the check working on a machine that stalls, but it is still a failed job. Preparing ahead also left the time from command to first motion where it was, because both ways plan the whole job before the arm moves.',
+              ],
+            },
+            {
+              heading: 'What the server taught',
+              text: [
+                // 1,834 trips: docs/results/m3_summary.md, "Link health" (plant-lost events, tolerance 1).
+                // 100 and 102 cycles: docs/notes/M5-job-pipeline.md, "Stale tolerance 100 on this VM".
+                'Several lessons were about the machine rather than the code. WSL2 sometimes stalls for tens of milliseconds. With the check for a dead simulator set to trip after one missed cycle, it tripped 1,834 times in a 60 s run with nothing wrong. Jobs needed a tolerance of 100 cycles on this machine, so a dead simulator now takes up to 102 cycles to notice instead of 3.',
+                // 22 to 282 late cycles per job and 57.3 µs: docs/results/m5_summary.md.
+                // 34, 90 and 170 in 42 s, wake-ups up to 27 ms late: docs/results/m5_idle_baseline.txt.
+                'Before blaming the code for late cycles, measure the machine with nothing running. Every kitchen run had late cycles, 22 to 282 per job. The same processes with no job at all had 34, 90 and 170 in 42 s, from wake-ups up to 27 ms late, while the loop’s own work took at most 57.3 µs at the 99th percentile. The late cycles come from the machine, and a claim of none has to wait for a real-time kernel.',
+              ],
+            },
+            {
+              heading: 'What the server can’t do yet',
+              text: [
+                'Nothing has run on a real-time kernel yet, so the latency targets are unmeasured and the check for no late cycles isn’t met. The stop times come from the stand-in arm and haven’t been measured again on the MuJoCo arm. A stop slows each joint where it is rather than along the planned path. The API can’t yet say whether a job finished, failed or was aborted; that is only in the server’s log. There is no collision detection while the arm moves, and no replanning if an item moves during a job.',
+              ],
+            },
           ],
         },
-      },
-      skills: [
-        'Turning a robot API into something a non-technical person can use',
-        'A phone page with large touch targets and one always-visible stop',
-        'Measuring stop times end to end, from the tap to the arm at rest',
-        'Finding and fixing a safety bug in the simulated drive',
+        // Every number in this section comes from the arm-motion-control (amc) and
+        // robot-control-server (rcs) repos, both private, so there's no code link. The file
+        // each number is from is named next to it.
+        {
+          id: 'kitchen-helper',
+          heading: 'Kitchen helper: fetch from the shelf with a tap, stop with a tap',
+          intro: [
+            // 40 of 40: amc docs/results/kitchen_helper/fetch_summary.txt. 16 of 16:
+            // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt. 80.5 ms: amc docs/results/kitchen_helper/phone_stop.json.
+            'The kitchen helper is the same arm and the same planner, driven through the robot server above, with a phone page in front for a person at home. The page is mounted on the robot and lists what is on the shelves. Tap Rice and the simulated UR5e fetches it to the counter as a normal job on the server. A big red STOP on the page is always in view.',
+            'Every item was fetched 40 times out of 40 in the simulator and 16 out of 16 through the full server. STOP stopped the moving arm in 6 presses out of 6, and the arm was at rest 80.5 ms after the tap at the median.',
+          ],
+          video: {
+            webm: '/projects/kitchen/kitchen_helper.webm',
+            mp4: '/projects/kitchen/kitchen_helper.mp4',
+            poster: '/projects/kitchen/kitchen_helper_poster.jpg',
+            width: 1600,
+            height: 900,
+            caption:
+              'A recorded session at 1.5 times its real speed. Every request and the STOP were pressed on the phone page, shown bottom left. The arm brings the rice and the tea to the counter, then STOP is pressed while it is getting the cereal. The box at the bottom shows the time from the stop to the first streamed state with every joint still.',
+          },
+          parts: [
+            {
+              heading: 'The kitchen helper’s results',
+              text: ['Measured in the simulator, on one laptop, with the phone page and the server on the same machine.'],
+              table: {
+                head: ['Check', 'Measured'],
+                rows: [
+                  // amc docs/results/kitchen_helper/fetch_summary.txt
+                  ['Single fetches, 8 items × 5 seeds, simulator', '40 of 40'],
+                  // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt
+                  ['Fetches through the full robot server', '16 of 16, median job 5.24 s'],
+                  ['Tap to first motion', '0.05 to 0.15 s'],
+                  // amc docs/results/kitchen_helper/phone_stop.json
+                  ['STOP presses that stopped the arm', '6 of 6'],
+                  ['STOP tap to the server’s reply', '15.4 ms median, 16.4 ms worst'],
+                  ['STOP tap to the phone showing the arm at rest', '80.5 ms median, 94.8 ms worst'],
+                ],
+              },
+            },
+            {
+              heading: 'How the kitchen helper came together',
+              text: [],
+              list: [
+                'One kitchen file lists eight items, each with its shelf spot, and three handover spots on the counter. The loader checks every entry and reports errors with file and line.',
+                'A fetch is a normal job on the robot server, so there was no change to its protocol. When all three handover spots are taken, the next request is refused before the arm moves.',
+                'The STOP test found a real bug: an arm holding an item slowly crept under emergency stop, because the simulated drive’s gravity compensation left out the item’s weight. Two of six early trials never came to rest within 10 s. After the fix, all six stopped, and the server and arm test suites passed (406 of 406 and 156 of 156).',
+              ],
+            },
+            {
+              heading: 'What the kitchen helper can’t do yet',
+              text: [
+                'After three fetches the counter is full, and nothing takes items away yet. After a STOP the item stays on the suction cup until the kitchen is restarted. The phone page has no login, so it is only for a closed network. The stop times were measured with everything on one PC, so they include no Wi-Fi delay, and it all runs in simulation, not on a real arm.',
+              ],
+            },
+          ],
+        },
       ],
-      details: {
-        heading: 'How it came together',
-        list: [
-          'One kitchen file lists eight items, each with its shelf spot, and three handover spots on the counter. The loader checks every entry and reports errors with file and line.',
-          'A fetch is a normal job on the robot server, so there was no change to its protocol. When all three handover spots are taken, the next request is refused before the arm moves.',
-          'The STOP test found a real bug: an arm holding an item slowly crept under emergency stop, because the simulated drive’s gravity compensation left out the item’s weight. Two of six early trials never came to rest within 10 s. After the fix, all six stopped, and the server and arm test suites passed (406 of 406 and 156 of 156).',
-        ],
-      },
       notDone: [
-        'After three fetches the counter is full, and nothing takes items away yet. After a STOP the item stays on the suction cup until the kitchen is restarted. The phone page has no login, so it is only for a closed network. The stop times were measured with everything on one PC, so they include no Wi-Fi delay, and it all runs in simulation, not on a real arm.',
+        'The full run has been done on one seed so far, and the plan asks for ten. The controller is given each item’s true mass instead of estimating it from joint torques. There’s also no contact detection yet, either to let go of an item when it touches the shelf or to stop on an unexpected hit. Those are next.',
       ],
     },
   },

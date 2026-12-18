@@ -72,6 +72,7 @@ function Step({ step }: { step: ProjectStep }) {
       <div className="flex max-w-measure flex-col gap-3">
         <h3 className="text-xl font-semibold leading-[1.35] text-navy">{step.heading}</h3>
         <Paragraphs text={step.text} />
+        {step.list ? <Bullets items={step.list} /> : null}
       </div>
       {step.figure ? <ProjectFigure figure={step.figure} /> : null}
       {step.table ? <ProjectTable table={step.table} /> : null}
@@ -118,6 +119,21 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           {facts ? <p className="text-[15px]">{facts}</p> : null}
           {project.links.length > 0 ? <ProjectLinks links={project.links} project={project.name} /> : null}
         </div>
+        {page.contents ? (
+          <nav aria-labelledby="contents-heading" className="flex max-w-measure flex-col gap-2 pt-2">
+            <h2 id="contents-heading" className="text-[17px] font-semibold leading-[1.4] text-navy">
+              On this page
+            </h2>
+            <ul role="list" className="flex flex-col gap-1.5 text-[15px]">
+              {page.contents.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`}>{item.label}</a>
+                  <span className="text-muted">: {item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
       </header>
 
       {project.video ? (
@@ -185,19 +201,19 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </Section>
       ) : null}
 
-      {page.extension ? (
-        <Section id={page.extension.id} title={page.extension.heading}>
+      {page.extensions?.map((extension) => (
+        <Section key={extension.id} id={extension.id} title={extension.heading}>
           <div className="flex flex-col gap-12">
             <div className="flex flex-col gap-6">
               <div className="flex max-w-measure flex-col gap-4">
-                <Paragraphs text={page.extension.intro} />
+                <Paragraphs text={extension.intro} />
               </div>
-              {page.extension.video ? <ProjectVideo video={page.extension.video} /> : null}
+              {extension.video ? <ProjectVideo video={extension.video} /> : null}
             </div>
-            {page.extension.parts.map((part) => <Step key={part.heading} step={part} />)}
+            {extension.parts.map((part) => <Step key={part.heading} step={part} />)}
           </div>
         </Section>
-      ) : null}
+      ))}
 
       {page.notDone ? (
         <Section id="not-done" title="Not done yet">

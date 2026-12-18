@@ -8,6 +8,12 @@ const nextConfig = {
         destination: '/projects/arm-motion-control#robot-server',
         permanent: true,
       },
+      // The kitchen helper had its own page for a short while. It is now a section of the arm project's page too.
+      {
+        source: '/projects/kitchen-helper',
+        destination: '/projects/arm-motion-control#kitchen-helper',
+        permanent: true,
+      },
     ];
   },
 };

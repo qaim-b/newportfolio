@@ -115,8 +115,10 @@ export interface DataTable {
 /** One part of the story under a project's process heading. */
 export interface ProjectStep {
   heading: string;
-  /** Paragraphs before the figure or table. */
+  /** Paragraphs before the list, figure or table. */
   text: string[];
+  /** Bullets after the paragraphs. */
+  list?: string[];
   figure?: Figure;
   table?: DataTable;
   /** Paragraphs after the figure or table. */
@@ -125,7 +127,7 @@ export interface ProjectStep {
 
 /**
  * A later part of the same project that has its own clip, results and story,
- * e.g. the arm project run as a real-time server. Shown as one section after
+ * e.g. the arm project run as a real-time server. Each one is a section after
  * the details, at `#<id>`, with each part under its own subheading.
  */
 export interface ProjectExtension {
@@ -170,8 +172,14 @@ export interface ProjectPage {
     list?: string[];
     steps?: ProjectStep[];
   };
-  /** A later part of the project with its own clip and results, shown after the details. */
-  extension?: ProjectExtension;
+  /**
+   * A short list near the top of the page, linking to its sections by anchor.
+   * Each line is the section's name and a few words on what it holds. For
+   * pages long enough to need it, such as one with `extensions`.
+   */
+  contents?: { id: string; label: string; text: string }[];
+  /** Later parts of the project with their own clip and results, shown in order after the details. */
+  extensions?: ProjectExtension[];
   /** What isn't done yet, or what didn't work. */
   notDone?: string[];
 }
