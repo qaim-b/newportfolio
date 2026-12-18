@@ -380,6 +380,67 @@ export const projects: Project[] = [
       ],
     },
   },
+  // Every number in this entry comes from the arm-motion-control and robot-control-server
+  // repos (both private, so no code link). The file each number is from is named next to it.
+  {
+    name: 'Kitchen helper',
+    title: 'Kitchen helper: fetch from the shelf with a tap, stop with a tap',
+    status: 'shipped',
+    tier: 'featured',
+    // 40 of 40: amc docs/results/kitchen_helper/fetch_summary.txt. 16 of 16:
+    // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt. 80.5 ms: amc docs/results/kitchen_helper/phone_stop.json.
+    summary:
+      'The arm project, turned into something a person at home could use. A phone page mounted on the robot lists what is on the shelves; tap Rice and the simulated UR5e fetches it to the counter, through the robot server’s job API. Every item was fetched 40 times out of 40 in the simulator and 16 out of 16 through the full server. A big red STOP on the phone stopped the moving arm in 6 presses out of 6, at rest 80.5 ms after the tap at the median.',
+    role: 'Solo project.',
+    stack: 'C++20, MuJoCo, the robot server’s ZeroMQ job API, a phone page in TypeScript',
+    links: [],
+    video: {
+      webm: '/projects/kitchen/kitchen_helper.webm',
+      mp4: '/projects/kitchen/kitchen_helper.mp4',
+      poster: '/projects/kitchen/kitchen_helper_poster.jpg',
+      width: 1600,
+      height: 900,
+      caption:
+        'A recorded session at 1.5 times its real speed. Every request and the STOP were pressed on the phone page, shown bottom left. The arm brings the rice and the tea to the counter, then STOP is pressed while it is getting the cereal. The box at the bottom shows the time from the stop to the first streamed state with every joint still.',
+    },
+    page: {
+      slug: 'kitchen-helper',
+      targets: {
+        intro: 'Measured in the simulator, on one laptop, with the phone page and the server on the same machine.',
+        table: {
+          head: ['Check', 'Measured'],
+          rows: [
+            // amc docs/results/kitchen_helper/fetch_summary.txt
+            ['Single fetches, 8 items × 5 seeds, simulator', '40 of 40'],
+            // rcs docs/results/kitchen_helper/fetch_e2e_summary.txt
+            ['Fetches through the full robot server', '16 of 16, median job 5.24 s'],
+            ['Tap to first motion', '0.05 to 0.15 s'],
+            // amc docs/results/kitchen_helper/phone_stop.json
+            ['STOP presses that stopped the arm', '6 of 6'],
+            ['STOP tap to the server’s reply', '15.4 ms median, 16.4 ms worst'],
+            ['STOP tap to the phone showing the arm at rest', '80.5 ms median, 94.8 ms worst'],
+          ],
+        },
+      },
+      skills: [
+        'Turning a robot API into something a non-technical person can use',
+        'A phone page with large touch targets and one always-visible stop',
+        'Measuring stop times end to end, from the tap to the arm at rest',
+        'Finding and fixing a safety bug in the simulated drive',
+      ],
+      details: {
+        heading: 'How it came together',
+        list: [
+          'One kitchen file lists eight items, each with its shelf spot, and three handover spots on the counter. The loader checks every entry and reports errors with file and line.',
+          'A fetch is a normal job on the robot server, so there was no change to its protocol. When all three handover spots are taken, the next request is refused before the arm moves.',
+          'The STOP test found a real bug: an arm holding an item slowly crept under emergency stop, because the simulated drive’s gravity compensation left out the item’s weight. Two of six early trials never came to rest within 10 s. After the fix, all six stopped, and the server and arm test suites passed (406 of 406 and 156 of 156).',
+        ],
+      },
+      notDone: [
+        'After three fetches the counter is full, and nothing takes items away yet. After a STOP the item stays on the suction cup until the kitchen is restarted. The phone page has no login, so it is only for a closed network. The stop times were measured with everything on one PC, so they include no Wi-Fi delay, and it all runs in simulation, not on a real arm.',
+      ],
+    },
+  },
   // Every number in this entry comes from the Yomu repo, which is private, so there's no
   // code link. The file each number is from is named next to it, from that repo's root.
   {
@@ -684,14 +745,6 @@ export const projects: Project[] = [
     links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
   },
   // Building now, under "Next": planned, not started.
-  {
-    name: 'A kitchen helper anyone can use',
-    status: 'planned',
-    tier: 'featured',
-    summary:
-      'It starts with one standard kitchen at typical sizes; other kitchens, and working out where the arm should stand in yours, come later. On a phone connected to the robot you’d tap an item and a shelf, or just say it, see a preview of the move and press Start or Stop, while a small screen on the front of the robot shows what it’s doing and what comes next. The test is whether someone’s mum can use it without help.',
-    links: [],
-  },
   {
     name: 'A card table robot',
     status: 'planned',
