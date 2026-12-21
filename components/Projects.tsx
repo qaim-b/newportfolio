@@ -54,22 +54,23 @@ function VideoProject({ project, video }: { project: Project; video: Video }) {
 function FeaturedProject({ project }: { project: Project }) {
   if (project.video) return <VideoProject project={project} video={project.video} />;
   return (
-    <article className="flex flex-wrap items-start gap-x-8 gap-y-4">
-      {project.image ? (
-        <div className="relative aspect-[4/3] w-[240px] flex-[0_1_240px] overflow-hidden rounded bg-slot">
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            sizes="240px"
-            className="object-contain"
-          />
-        </div>
-      ) : null}
+    <article className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
       <div className="flex min-w-0 max-w-measure flex-[1_1_420px] flex-col gap-2">
         <ProjectTitle project={project} />
         <ProjectDetails project={project} />
       </div>
+      {/* The photo fills its frame, cropped a little above the middle. */}
+      {project.image ? (
+        <div className="relative aspect-[3/4] w-[210px] flex-none overflow-hidden rounded">
+          <Image
+            src={project.image.src}
+            alt={project.image.alt}
+            fill
+            sizes="210px"
+            className="object-cover object-[50%_12%]"
+          />
+        </div>
+      ) : null}
     </article>
   );
 }
