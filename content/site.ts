@@ -594,7 +594,7 @@ export const projects: Project[] = [
             // docs/results/d4_next_40.txt, d4_last_20.txt, d2_hand.txt
             ['Whole games without a mistake, first round', '20 of 20', '19 of 20'],
             ['Whole games without a mistake, after the changes', 'All', '60 of 60'],
-            ['Cards taken, racked and laid down, from full to nearly empty decks', '99%', '206 of 206'],
+            ['Cards handled one by one, from full to nearly empty decks', '99%', '206 of 206'],
             ['Cards read correctly, two cameras', '99%, none wrong', '2,158 of 2,160, none wrong'],
             ['Stops when a hand comes close', 'Within 0.5 s', '0.38 s at most'],
             ['Stops when someone presses STOP', 'Within 0.2 s', '0.16 s'],
