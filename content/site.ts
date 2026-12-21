@@ -44,12 +44,12 @@ export const profile: Profile = {
   name: 'Qaim Baaden',
   bio: [
     [
-      'I’m a Master’s student in engineering at the University of Tokyo, on a MEXT scholarship. I work in ',
+      'I’m a Master’s student in engineering at the University of Tokyo, on a MEXT scholarship. In ',
       { text: 'GVLab', href: 'https://www.gvlab.jp/' },
-      ' on software for robots that work with people. I’m also a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
+      ' I work on robots that people can feel at ease around. Outside the lab I work with companies: digital strategy at JAPI, sustainability data at Longevity Partners and a student consulting project for Oki Electric.',
     ],
     [
-      'I studied software engineering at Universiti Malaya, and grew up in Malaysia, Oman and Kazakhstan. I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and internships before then, in teams that work in English.',
+      'I grew up in Malaysia, Oman and Kazakhstan, then studied software engineering at Universiti Malaya, where I started a football team with players from over 30 countries. I like building things you can see working, and working with people who see them differently. I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and internships before then, in teams that work in English.',
     ],
   ],
   portraits: [
@@ -105,8 +105,7 @@ export const projects: Project[] = [
     title: 'A robot that maps a flat it has never seen, then drives to the room you name',
     status: 'shipped',
     tier: 'featured',
-    summary:
-      'A small round robot is put down in a five-room flat it has never seen. It drives around until it has a map, then goes to the room you name. In simulation it mapped two different flats, three times each, and arrived on all 60 trips to a room without touching anything. One spot in flat A stayed off the map: about 1.5 m² beside the bed, behind a gap 47 cm wide.',
+    summary: 'Put this small robot down in a flat it has never seen and it works out the floor plan by itself. Then you name a room and it drives there. In simulation it made all 60 of its test trips without bumping into anything.',
     role: 'Solo project.',
     stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
     links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
@@ -116,15 +115,14 @@ export const projects: Project[] = [
       poster: '/projects/home-mapper/home-mapper-poster.jpg',
       width: 1280,
       height: 720,
-      caption:
-        'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
+      caption: 'One recorded run, sped up. The robot’s path and the map in the corner come from the simulation; the furniture is drawn on top.',
     },
     page: {
       slug: 'home-mapper',
       targets: {
         heading: 'Results',
         intro:
-          'Three runs in each flat, one at a time, each with its own random wheel errors and ten trips to rooms picked at random. The numbers are copied from the saved output of the measuring script. The settings were tuned in these same two flats.',
+          'Three runs in each flat, with ten trips per run to rooms picked at random. The settings were tuned in these same two flats.',
         table: {
           head: ['Measured over all runs', 'Flat A', 'Flat B'],
           rows: [
@@ -213,11 +211,10 @@ export const projects: Project[] = [
   },
   {
     name: 'Arm motion control',
-    title: 'Arm motion control: a simulated arm that stocks shelves, from motion planning to motor torques',
+    title: 'Arm motion control: a simulated arm that puts the shopping away',
     status: 'shipped',
     tier: 'featured',
-    summary:
-      'A simulated UR5e arm takes eight grocery items off a kitchen counter and puts each one on a shelf where it fits. The run takes 41.5 s, and the tool stays within 1.88 mm of where it should be, on an arm with joint friction, sensor noise and a command delay that the controller doesn’t model. Kinematics, collision checking, RRT-Connect planning, TOPP-RA timing, rigid-body dynamics and computed-torque control are all written from scratch in C++20, without robotics libraries. The same planner and controller also run as a 1 kHz server with a network API and an emergency stop, and the kitchen helper adds a phone page that fetches an item from the shelf with a tap and has a STOP button.',
+    summary: 'A simulated robot arm takes eight groceries off a kitchen counter and finds each one a place on the shelf, staying within 2 mm of its planned path. The planning and control are written from scratch in C++, with no robotics library doing the hard parts. There’s also a phone page: tap an item and the arm fetches it, tap STOP and it stops.',
     role: 'Solo project.',
     stack: 'C++20 on Linux, Eigen, MuJoCo, Docker; for the server, ZeroMQ and msgpack; the viewer in TypeScript and Three.js, fed live over WebSocket',
     links: [{ label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' }],
@@ -227,8 +224,7 @@ export const projects: Project[] = [
       poster: '/projects/arm/arm-motion-control-poster.jpg',
       width: 1600,
       height: 900,
-      caption:
-        'A recorded run at twice its real speed, in the project’s browser viewer. The arm picks the eight items off the counter one at a time and places them on the two shelf levels. The dashed blue line is the planned path; the dark line traces where the tool actually went.',
+      caption: 'A recorded run at twice its real speed. The dashed line is the plan, and the dark line is where the arm actually went.',
       href: 'https://arm-motion-control.vercel.app',
     },
     page: {
@@ -244,7 +240,7 @@ export const projects: Project[] = [
       ],
       targets: {
         intro:
-          'Each part of the project had a target in its plan and a script that measures it. These numbers are copied from the saved output of those scripts.',
+          'Each part had a target before it was built, and a script that measures it.',
         table: {
           head: ['Check', 'Target', 'Measured'],
           rows: [
@@ -574,8 +570,7 @@ export const projects: Project[] = [
     title: 'A Tissot PRX in 3D that you can turn over and take apart',
     status: 'shipped',
     tier: 'featured',
-    summary:
-      'The Tissot PRX Powermatic 80 costs ¥118,800 in Japan (21 December 2026), about right for a first good watch. This is a 3D model of it with a movement inside: the wheels turn at the speeds their teeth give, the balance swings six times a second, and the hands show your own time. Turn it over, take it apart or see it on a wrist.',
+    summary: 'I like watches, and the best part is usually hidden behind the dial. So here is a Tissot PRX in 3D with its movement running inside. Turn it over, take it apart or see it on a wrist. The hands show your own time.',
     role: 'Solo project.',
     stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
     links: [],
@@ -585,15 +580,14 @@ export const projects: Project[] = [
       poster: '/projects/tissot-prx/tissot-prx-poster.jpg',
       width: 1280,
       height: 720,
-      caption:
-        'A computer-made film of the model: the watch, then the watch taken apart. Modelled from photos and public specifications, and not connected to Tissot.',
+      caption: 'The watch, and then every part of it. Modelled from photos and public specifications, and not connected to Tissot.',
     },
     page: {
       slug: 'tissot-prx',
       viewer: {
         heading: 'Turn it, open it, see it on a wrist',
         intro:
-          'This is the same model as in the film, lighter so it loads quickly. It’s a 5 MB download, and it only starts when you press the button.',
+          'The same watch as in the film. Drag it, zoom in, pull it apart.',
         glb: '/projects/tissot-prx/tissot-prx.glb',
         info: '/projects/tissot-prx/tissot-prx.json',
         poster: {
@@ -615,11 +609,11 @@ export const projects: Project[] = [
             table: {
               head: ['Wheel in the model', 'Teeth', 'One full turn'],
               rows: [
-                ['Barrel', '101', '5 h 52 min'],
-                ['Second wheel', '77', '59 min 14 s'],
-                ['Third wheel', '90', '10 min'],
-                ['Fourth wheel, which carries the seconds hand', '108', '1 min'],
-                ['Escape wheel', '15', '5 s'],
+                ['Barrel', '101', 'About 6 hours'],
+                ['Second wheel', '77', 'About an hour'],
+                ['Third wheel', '90', '10 minutes'],
+                ['Fourth wheel, which carries the seconds hand', '108', '1 minute'],
+                ['Escape wheel', '15', '5 seconds'],
               ],
             },
           },
@@ -646,7 +640,7 @@ export const projects: Project[] = [
         'Modelling from photos and measurements, with Python in Blender',
         'Gear trains: tooth counts, speeds and meshing',
         'Lighting and rendering metal, glass and a patterned dial',
-        'A 3D page with Three.js: 538,000 faces in a 5 MB file, with touch, mouse and keyboard control',
+        'A 3D page with Three.js that works with touch, mouse and keyboard',
       ],
       notDone: [
         'The shapes inside follow photos and public specifications, so small parts differ from the real ones. The hairspring doesn’t breathe yet in the 3D model, and the lever stays still.',
@@ -665,12 +659,10 @@ export const projects: Project[] = [
       poster: '/projects/yomu/yomu-poster.jpg',
       width: 1600,
       height: 900,
-      caption:
-        'Yomu reading a Japanese resident tax bill, shown in real time. The reading shown is a sample answer, not a live AI reading.',
+      caption: 'Yomu with a Japanese resident tax bill. The reading shown is a sample answer, not a live AI reading.',
     },
     // Not deployed, eval not run: README.md ("Status"), docs/results/eval_PENDING.md.
-    summary:
-      'You photograph a Japanese letter from city hall or the tax office, and Yomu tells you in English what it is, what you have to do, by when and how much. Each upload goes through a job queue in Postgres, and the page follows it live from queued to reading, explaining and done. The Go backend and the Next.js web app run end to end, but Yomu isn’t online yet. Every run so far has used an offline stand-in for the model, so there are no numbers yet for how well it reads a letter.',
+    summary: 'A letter from city hall is hard enough to read in your own language. Take a photo of a Japanese one and Yomu tells you in plain English what it is, what to do, by when and how much. It works from end to end, but it isn’t online yet, and how well the AI reads real letters still has to be tested.',
     role: 'Solo project.',
     stack: 'Go, Postgres, Next.js, TypeScript, Claude API',
     links: [],
@@ -678,7 +670,7 @@ export const projects: Project[] = [
       slug: 'yomu',
       targets: {
         intro:
-          'The plan set targets for the parts that can be measured without the model, and these numbers are copied from the saved test and benchmark output. Measuring how well Yomu reads a letter needs the model and an API key, so the last row is still open.',
+          'Targets for the parts that can be tested without the AI model. How well Yomu reads a letter is still open.',
         table: {
           head: ['Check', 'Target', 'Measured'],
           rows: [
@@ -787,9 +779,8 @@ export const projects: Project[] = [
     title: 'Driving Pepper’s arm from a game controller at GVLab',
     status: 'shipped',
     tier: 'featured',
-    summary:
-      'A teleoperation tool that drives Pepper’s right arm from a game controller, with a low-speed mode that keeps the motion safe around people.',
-    role: 'I wrote it in GVLab at the University of Tokyo, where my research is on human–robot interaction.',
+    summary: 'Pepper is a humanoid robot, and this tool lets you move its right arm with a game controller. A slow mode keeps the motion safe when people are close by.',
+    role: 'I built it in GVLab, where my research is on human–robot interaction.',
     stack: 'Python, Pepper SDK, Xbox controller input',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/touch_GVLab' }],
     // TODO(owner): a photo or short clip of Pepper's arm being driven, as `image` or `video`,
@@ -819,8 +810,7 @@ export const projects: Project[] = [
     title: 'A Turtlebot3 that reads mood from heart rate and remembers past conversations',
     status: 'shipped',
     tier: 'featured',
-    summary:
-      'A companion robot for care homes, where residents often go without supportive conversation. It reads mood from heart rate, remembers earlier chats and talks back through Gemini.',
+    summary: 'People in care homes often go without a good conversation. This small robot reads mood from heart rate, remembers what you talked about last time and talks back.',
     stack: 'Python, Turtlebot3, pulse sensor, Gemini API, speech-to-text and text-to-speech',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/ElderlyTurtlebotCompanions' }],
     // TODO(owner): `role` (solo, or your part in the team), `result` (one measured result),
@@ -876,8 +866,7 @@ export const projects: Project[] = [
     title: 'The Empty Room Test: how wrong can an occupancy model be before a timetable wins?',
     status: 'shipped',
     tier: 'smaller',
-    summary:
-      'A reproducible decision analysis on the public UCI Occupancy Detection data: how wrong can an occupancy model be before a fixed timetable runs a room better? Presented as a poster at MJVC2026 in Hiroshima.',
+    summary: 'A model guesses whether a room is empty. How wrong can it be before a simple timetable does the job better? I presented the answer as a poster at MJVC2026 in Hiroshima.',
     stack: 'Python, scikit-learn',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/lightedup-rooms' }],
   },
@@ -885,16 +874,14 @@ export const projects: Project[] = [
     name: 'Speech emotion recognition',
     status: 'shipped',
     tier: 'smaller',
-    summary:
-      'A PyTorch model that tells 8 emotions apart from speech, at 83.7% test accuracy on RAVDESS (2,880 clips), served with FastAPI.',
+    summary: 'A PyTorch model that tells eight emotions apart from the sound of a voice, with 84% test accuracy on a public dataset.',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/SpeechEmo_Recognition_System' }],
   },
   {
     name: 'Mini Mercari',
     status: 'shipped',
     tier: 'smaller',
-    summary:
-      'A marketplace with a separate ML service that suggests listing prices, written up with a PRD, sprint plan and risk register.',
+    summary: 'A small marketplace that suggests a price for what you’re selling, planned like a real product with a PRD, a sprint plan and a risk register.',
     links: [
       { label: 'Code', href: 'https://github.com/qaim-b/mini-mercari' },
       { label: 'demo', href: 'https://mini-mercari.vercel.app' },
@@ -904,7 +891,7 @@ export const projects: Project[] = [
     name: 'Green Pulse',
     status: 'shipped',
     tier: 'smaller',
-    summary: 'Predicts a building’s CO₂ emissions from its design with a Random Forest, R² = 0.92.',
+    summary: 'Estimates a building’s CO₂ emissions from its design, using a Random Forest model.',
     links: [
       { label: 'Code', href: 'https://github.com/qaim-b/the-green-pulse' },
       { label: 'demo', href: 'https://the-green-pulse-project.streamlit.app/' },
@@ -917,26 +904,22 @@ export const projects: Project[] = [
     name: 'JAN',
     status: 'in-progress',
     tier: 'featured',
-    summary:
-      'JAPI’s career platform for international students in Japan. I built it as its only developer: backend, frontend, data and deployment. I’m still at JAPI, now as a digital strategy consultant, and the platform’s user base is still growing.',
+    summary: 'JAPI’s career platform for international students in Japan. I was its only developer, from the database to the deployment, and now I help decide where it goes next.',
     links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
   },
   {
     name: 'A card table robot',
     status: 'in-progress',
     tier: 'featured',
-    summary:
-      'A robot arm that plays UNO against one person, in simulation. It takes cards from the deck with a two-finger gripper, reads them with a camera and keeps its hand in a small rack, while the person holds their own cards. It has played full games from the first deal to the last card. It’s now being tested over many more, and its video comes after that. UNO is a trademark of Mattel, which has no part in this.',
-    stack: 'ROS 2, C++, Python, MuJoCo, OpenCV',
+    summary: 'A robot arm that plays UNO against you, built in simulation with ROS 2. It reads its own cards with a camera and can already finish a full game. UNO is a trademark of Mattel, which has no part in this.',
     links: [],
   },
   {
     name: 'Listen Popup',
     title: 'Listen Popup: live call captions that never leave your computer',
-    status: 'in-progress',
-    tier: 'featured',
-    summary:
-      'A desktop app that captions both sides of a call while you talk. The speech recognition runs on your own machine with whisper.cpp, so it needs no account, API key or cloud. It’s released for Windows and Apple-silicon Macs and still being improved. Planned next: more accurate transcription, then meeting notes and dictation, and correcting misheard words in real time while people are still speaking.',
+    status: 'shipped',
+    tier: 'smaller',
+    summary: 'Live captions for both sides of a call, without your conversation leaving your computer. No account and no cloud. It’s out for Windows and Mac, and better accuracy and meeting notes come next.',
     stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
     links: [
       { label: 'Code', href: 'https://github.com/qaim-b/listen-popup' },
@@ -966,42 +949,35 @@ export const projects: Project[] = [
   },
   // Building now, under "Next": planned, not started.
   {
-    name: 'More watches, inside and out',
+    name: 'Four more watches',
     status: 'planned',
     tier: 'featured',
-    summary:
-      'The Tissot is the first of five watches, one for each step of a career in consulting or finance. The other four are chosen, and each would get its own movement to take apart.',
+    summary: 'One for each later step of a career.',
     links: [],
   },
   {
     // TODO(owner): name the first game once it's chosen.
-    name: 'A robot you teach a new game',
+    name: 'A robot that learns your game',
     status: 'planned',
     tier: 'featured',
-    summary:
-      'You’d write the rules of a game in a plain Markdown file and give it to the robot, which reads them and plays against you. An illegal move or a lost round becomes feedback for reinforcement learning, and you can correct it in the middle of a game, so it gets better from its mistakes. The first game will be a traditional Malaysian one.',
+    summary: 'It reads the rules, then plays you.',
     links: [],
   },
   {
-    name: 'A drone that checks bridges for cracks',
+    name: 'A bridge-checking drone',
     status: 'planned',
     tier: 'featured',
-    summary:
-      'A small drone would fly around an old river bridge in gusty wind, keep a safe distance and photograph every surface. The result would be a 3D model of the bridge with each crack marked and measured, checked against cracks whose size is already known. In simulation, with ROS 2.',
+    summary: 'It finds and measures cracks.',
     links: [],
   },
   {
-    name: 'A four-legged robot that learns to hike',
+    name: 'A robot dog that hikes',
     status: 'planned',
     tier: 'featured',
-    summary:
-      'A robot dog would start out unable to stand and learn, by trial and error in simulation, to walk a mountain trail with roots, wet rocks and stairs. The test is a trail it has never seen: how far it gets before it falls.',
+    summary: 'It learns to walk trails it has never seen.',
     links: [],
   },
 ];
-
-export const buildingNowIntro =
-  'Two projects that are out and still being worked on, and a card-playing robot that isn’t finished yet. Under Next are four planned ones that haven’t started.';
 
 /** Committees and volunteer work, newest first. */
 export const extracurricular: ExperienceEntry[] = [
@@ -1010,9 +986,9 @@ export const extracurricular: ExperienceEntry[] = [
     logo: 'mjvc',
     title: 'IT committee and poster presenter, Malaysia-Japan Visionaries Conference 2026 (MJVC2026)',
     description: [
-      'The Malaysia-Japan Academic Association’s conference, run to build academic, technological and cultural ties between the two countries. Researchers, students and people from industry present papers and posters, swap what they know and meet others working on the same problems. The 2026 edition ran 5 to 7 December at the International Conference Center Hiroshima, on the theme “Academia, Industry, and Society: Towards Co-Creating a Sustainable Future”. ',
+      'A conference that brings together researchers, students and companies from Malaysia and Japan, held in Hiroshima in 2026. I was on the IT committee and presented a poster on the Empty Room Test. ',
       { text: 'Conference site', href: 'https://mjaa.jp/mjvc2026/' },
-      '. I was on the IT committee, and my poster was the Empty Room Test, listed under Smaller projects.',
+      '.',
     ],
     images: [
       {
@@ -1029,7 +1005,7 @@ export const extracurricular: ExperienceEntry[] = [
     logo: 'umgb',
     title: 'Founder and president, UMGB XI Football Team, Universiti Malaya',
     description: [
-      'I started a football team for exchange and international students at Universiti Malaya. We recruited through social media, orientation booths and brochures, and grew to more than 150 players from over 30 countries. The team won the Trivela League and finished third in the KL Social League. I also designed and sold the team jerseys and ran the budget with our treasurer, and Universiti Malaya’s International Relations Office gave us RM2,000 in funding.',
+      'I started a football team for exchange and international students. It grew to more than 150 players from over 30 countries, won the Trivela League and came third in the KL Social League. I also designed and sold the jerseys, ran the budget with our treasurer and got funding from the university.',
     ],
     images: [
       {
@@ -1057,14 +1033,14 @@ export const experience: ExperienceEntry[] = [
     period: 'Oct 2026 – now',
     logo: 'japi',
     title: 'Digital strategy consultant, JAPI',
-    description: ['Same company, new role. I’m still at JAPI: in October 2026 I moved from product and solutions engineer (further down) to digital strategy.'],
+    description: ['Same company, new role. I built the product first, and now I work on where it goes next.'],
   },
   {
     period: 'Oct 2026 – now',
     logo: 'oki',
     title: 'Student consultant, Oki Electric',
     description: [
-      'A student consulting project for OKI’s R&D team, in a group of seven. We simulated city traffic on a 2040-class network: 3 ms did no better than 15 ms 5G.',
+      'A group of seven, working for OKI’s R&D team. We simulated city traffic on a 2040-class network, and responses quicker than 5G’s made no difference.',
     ],
   },
   // TODO(owner): add a line
@@ -1106,9 +1082,9 @@ export const experience: ExperienceEntry[] = [
     logo: 'japi',
     title: 'Product and solutions engineer, JAPI',
     description: [
-      'In practice I was the only developer on ',
+      'I was the only developer on ',
       { text: 'JAPI’s career platform', href: 'https://ja-network.com/' },
-      ' for international students in Japan, so I built the product by myself: backend, frontend, data and deployment.',
+      ' for international students in Japan, so everything from the backend to the deployment was mine to get right.',
     ],
   },
   {
@@ -1116,7 +1092,7 @@ export const experience: ExperienceEntry[] = [
     logo: '180dc',
     title: 'Associate consultant, 180 Degrees Consulting',
     description: [
-      'On client projects I built the engineering and data approach. I’d take an ambiguous problem and break it into workstreams we could measure, then model the options and test assumptions with data before presenting recommendations. The work supported a JPY 15M pipeline.',
+      'I handled the data and engineering side of client projects: taking a vague problem, breaking it into parts we could measure, and testing our assumptions before we recommended anything. The work supported a JPY 15M pipeline.',
     ],
   },
   {
@@ -1150,7 +1126,7 @@ export const experience: ExperienceEntry[] = [
     logo: 'sony',
     title: 'Intern, Sony',
     description: [
-      'This was product and data analysis for Xperia. I went through product and user data, built structured comparisons and looked for patterns in large datasets. Then I turned the findings into recommendations and presented the technical results to a non-technical audience.',
+      'Product and data analysis for Xperia. I looked for patterns in product and user data, turned them into recommendations and presented them to a non-technical audience.',
     ],
   },
 ];
@@ -1194,7 +1170,7 @@ export const skills: SkillArea[] = [
   {
     area: 'Software',
     text: [
-      'JavaScript, Flutter, Python back ends with FastAPI, ',
+      'TypeScript and JavaScript, Go, Flutter, Python back ends with FastAPI, ',
       { text: 'desktop releases', href: '/projects/listen-popup' },
       '.',
     ],
@@ -1205,6 +1181,6 @@ export const skills: SkillArea[] = [
   },
   {
     area: 'Infrastructure',
-    text: ['Docker, cloud deploys on Vercel and Streamlit Cloud. Tests and CI come with the next projects.'],
+    text: ['Docker, cloud deploys on Vercel and Streamlit Cloud. Automated tests and CI with GitHub Actions.'],
   },
 ];

@@ -79,10 +79,10 @@ function SmallerProject({ project }: { project: Project }) {
   return (
     <p>
       <strong>{project.name}.</strong> {project.summary}
-      {project.links.length > 0 ? (
+      {entryLinks(project).length > 0 ? (
         <>
           {' '}
-          <ProjectLinks links={project.links} project={project.name} inline />
+          <ProjectLinks links={entryLinks(project)} project={project.name} inline />
         </>
       ) : null}
     </p>
