@@ -42,11 +42,15 @@ export const site: Site = {
 
 export const profile: Profile = {
   name: 'Qaim Baaden',
-  lead: 'I write software for robots that work with people: robots that notice how someone feels, remember what you told them, and answer in real time.',
   bio: [
-    'These days I’m in Tokyo, doing a Master’s at the University of Tokyo on a MEXT scholarship and working as a robotics research assistant in GVLab. Alongside that I’m a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
-    'Before Tokyo I was a research intern at DOLY Lab, Shibaura Institute of Technology. I studied software engineering at Universiti Malaya, and I grew up moving between Malaysia, Oman and Kazakhstan.',
-    'I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and before then, internships. I’m looking for teams that work in English.',
+    [
+      'I’m a Master’s student in engineering at the University of Tokyo, on a MEXT scholarship. I work in ',
+      { text: 'GVLab', href: 'https://www.gvlab.jp/' },
+      ', led by Prof. Gentiane Venture, on software for robots that work with people. I’m also a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
+    ],
+    [
+      'I studied software engineering at Universiti Malaya, and grew up in Malaysia, Oman and Kazakhstan. I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and internships before then, in teams that work in English.',
+    ],
   ],
   portraits: [
     {
@@ -975,23 +979,7 @@ export const experience: ExperienceEntry[] = [
     logo: 'oki',
     title: 'Student consultant, Oki Electric',
     description: [
-      'Course project with OKI’s R&D team, in a group of seven. We simulated city traffic on a 2040-class network: 3 ms did no better than 15 ms 5G.',
-    ],
-    images: [
-      {
-        src: '/experience/oki-team.webp',
-        width: 1600,
-        height: 1062,
-        alt: 'Seven UTokyo students and their OKI host around a meeting table, with the day’s agenda on a screen behind them.',
-        caption: 'Our team with our OKI host at the Warabi System Center, Saitama, 11 December 2026.',
-      },
-      {
-        src: '/experience/oki-junction.webp',
-        width: 1400,
-        height: 1050,
-        alt: 'Two top-down views of the same simulated junction. Left, 2030: half the cars connected, each car decides. Right, 2040: every car connected, a roadside server decides. More cars are stopped at the junction on the right.',
-        caption: 'The same junction at 8:00:55 in two of the eight cases. Blue cars are moving, grey are stopped.',
-      },
+      'A student consulting project for OKI’s R&D team, in a group of seven. We simulated city traffic on a 2040-class network: 3 ms did no better than 15 ms 5G.',
     ],
   },
   // TODO(owner): add a line

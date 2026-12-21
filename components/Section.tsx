@@ -15,7 +15,7 @@ export default function Section({
     <section id={id} aria-labelledby={headingId} className="scroll-mt-24 border-t border-rule pb-12 pt-10">
       <h2
         id={headingId}
-        className="mb-6 text-2xl font-semibold leading-[1.3] tracking-[-0.01em] text-navy"
+        className="mb-6 font-display text-[28px] font-bold leading-[1.3] tracking-[-0.01em] text-navy"
       >
         {title}
       </h2>

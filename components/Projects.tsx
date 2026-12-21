@@ -10,7 +10,7 @@ import Section from './Section';
 function ProjectTitle({ project }: { project: Project }) {
   const title = project.title ?? project.name;
   return (
-    <h3 className="text-xl font-semibold leading-[1.35] text-navy">
+    <h3 className="font-display text-[22px] font-bold leading-[1.35] text-navy">
       {hasPage(project) ? (
         <a href={projectPath(project)} className="text-navy no-underline hover:underline">
           {title}

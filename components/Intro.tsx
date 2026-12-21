@@ -1,7 +1,9 @@
 import { profile } from '@/content/site';
+import ContactButtons from './ContactButtons';
 import PortraitRotator from './PortraitRotator';
+import Rich from './Rich';
 
-/** Photos (taking turns) with caption, name, the one-line focus, a short bio and contact links. */
+/** Photos (taking turns) with caption, name, contact buttons and a two-paragraph bio. */
 export default function Intro() {
   return (
     <section
@@ -13,21 +15,16 @@ export default function Intro() {
       <div className="flex min-w-0 max-w-[640px] flex-[1_1_480px] flex-col gap-5">
         <h1
           id="intro-name"
-          className="text-[clamp(40px,5vw,56px)] font-semibold leading-[1.05] tracking-[-0.02em] text-navy"
+          className="font-display text-[clamp(44px,5.6vw,62px)] font-bold leading-[1.05] tracking-[-0.015em] text-navy"
         >
           {profile.name}
         </h1>
-        <p className="text-[20px] leading-[1.45] text-navy sm:text-[22px]">{profile.lead}</p>
-        {profile.bio.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        <ContactButtons links={profile.contact} />
+        {profile.bio.map((paragraph, i) => (
+          <p key={i} className="text-[18px] leading-[1.65]">
+            <Rich text={paragraph} />
+          </p>
         ))}
-        <ul role="list" className="flex flex-wrap gap-x-6 gap-y-2 pt-1 font-medium">
-          {profile.contact.map((link) => (
-            <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

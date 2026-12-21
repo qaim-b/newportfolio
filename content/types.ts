@@ -22,9 +22,8 @@ export interface Portrait {
 
 export interface Profile {
   name: string;
-  /** The first line under the name: what kind of work, in one sentence. */
-  lead: string;
-  bio: string[];
+  /** Two short paragraphs. Parts may be links. */
+  bio: RichText[];
   /** Shown one at a time, the next fading in every 30 seconds. The first loads first. */
   portraits: Portrait[];
   /** Email, GitHub and LinkedIn, in display order. */

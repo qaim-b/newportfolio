@@ -70,7 +70,7 @@ function Step({ step }: { step: ProjectStep }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex max-w-measure flex-col gap-3">
-        <h3 className="text-xl font-semibold leading-[1.35] text-navy">{step.heading}</h3>
+        <h3 className="font-display text-[21px] font-bold leading-[1.35] text-navy">{step.heading}</h3>
         <Paragraphs text={step.text} />
         {step.list ? <Bullets items={step.list} /> : null}
       </div>
@@ -111,7 +111,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           {' / '}
           <a href={listedIn.href}>{listedIn.label}</a>
         </p>
-        <h1 className="max-w-[860px] text-[clamp(28px,3.6vw,38px)] font-semibold leading-[1.18] tracking-[-0.015em] text-navy">
+        <h1 className="max-w-[860px] font-display text-[clamp(28px,3.6vw,38px)] font-bold leading-[1.18] tracking-[-0.015em] text-navy">
           {project.title ?? project.name}
         </h1>
         <div className="flex max-w-measure flex-col gap-3">
