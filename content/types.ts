@@ -154,8 +154,12 @@ export interface ProjectPage {
    * `image`. For projects without a clip.
    */
   images?: Figure[];
+  /** A clip shown only on this page. The home page then keeps the entry's `image`. */
+  video?: ProjectVideo;
   /** Results against the targets set at the start. */
   targets?: {
+    /** For projects without targets, e.g. "Results". */
+    heading?: string;
     intro: string;
     table: DataTable;
   };

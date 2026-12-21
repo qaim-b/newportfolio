@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home mapping robot, up close | Qaim Baaden</title>
+<meta name="description" content="A 3D model of the simulated home mapping robot, to turn and zoom.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b9b5ad,#3b3a37);--ink:light-dark(#1c1b19,#f0ede6);--soft:light-dark(#3d3a35,#cbc6bb);--key:light-dark(#e7e3da,#55534e);--edge:light-dark(#8d897f,#262522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+main{height:100%;min-height:440px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px;cursor:grab}
+canvas:active{cursor:grabbing}
+header{padding:18px 24px 12px}
+h1{font-size:clamp(24px,3.4vw,36px);line-height:1.08;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
+p{margin:0}
+#say{color:var(--soft);min-height:1.5em}
+footer{padding:14px 24px 16px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--key);border:1px solid var(--edge);border-bottom-width:3px;border-radius:5px;padding:0 14px;min-height:44px;cursor:pointer}
+button:active{transform:translateY(2px);border-bottom-width:1px;margin-bottom:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #1d4a50;outline-offset:2px}
+a{color:inherit}
+#note{color:var(--soft);font-size:14px;margin-top:12px;max-width:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-variant-numeric:tabular-nums}
+#load[hidden]{display:none}
+@media(max-width:600px){header{padding:14px 14px 10px}#say{min-height:4.5em}footer{padding:12px 12px}button{padding:0 11px;font-size:15px}nav{gap:6px}#note{font-size:13px;margin-top:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Home mapping robot</h1>
+<p id="say" aria-live="polite">Drag to turn it. Scroll or pinch to zoom in on whatever is under the pointer.</p>
+</header>
+<div id="stage">
+<canvas id="view" tabindex="0" aria-label="3D model of the robot. Drag to turn, scroll or pinch to zoom, right-drag or two fingers to move. Arrow keys turn, plus and minus zoom."></canvas>
+<div id="load" role="status">Loading the model</div>
+</div>
+<footer>
+<nav id="views" aria-label="Close-ups"></nav>
+<p id="note"><a href="/projects/home-mapper">Back to the project</a>. 34 cm across and 12.8 cm tall. This robot runs in simulation. It maps with the laser and the wheels; the camera is on the model but is not used yet.</p>
+</footer>
+</main>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)');
+const canvas = $('view'), load = $('load');
+
+const MODEL = 'robot.glb';
+
+// Camera place and the point it looks at, in metres: x forward, y up, z to the robot's right.
+const VIEWS = {
+  whole: ['Whole robot', [.52, .30, -.40], [0, .050, 0], 'Drag to turn it. Scroll or pinch to zoom in on whatever is under the pointer.'],
+  flag: ['Flag', [.150, .175, -.0885], [.056, .093, -.0875], 'The Malaysian flag, a domed badge 46 mm wide in a steel frame.'],
+  camera: ['Camera', [.300, .105, -.055], [.158, .071, 0], 'Two depth cameras at the ends, a colour camera with the metal ring, and a small projector between them.'],
+  laser: ['Laser', [.170, .185, -.110], [.040, .112, 0], 'The laser turns behind the black window, 12 cm above the floor, and measures distances up to 8 m.'],
+  wheel: ['Wheel', [.055, .070, -.260], [0, .037, -.128], 'One of the two driven wheels, 70 mm across, with a machined rim and rubber tread.'],
+  back: ['Back', [-.46, .20, -.24], [0, .050, 0], 'Air vents, a USB port, and two brass contacts for charging.'],
+  under: ['Underside', [.16, -.40, -.16], [0, .02, 0], 'Two steel balls hold the robot level. The four dark windows are places for sensors that look for stairs.'],
+};
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { load.textContent = 'This browser cannot show 3D. Try another browser, or turn on hardware acceleration.'; throw e; }
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .82;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .01, 5);
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enableDamping: false, zoomToCursor: true, minDistance: .004, maxDistance: 1.6, zoomSpeed: 1.7, screenSpacePanning: true });
+
+// Studio: a dim room with bright panels, which is what the metal and glass reflect.
+{
+  const room = new THREE.Scene(); room.background = new THREE.Color(.20, .21, .22);
+  const panel = (x, y, z, w, h, k, c = 0xffffff) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, .05, 0); room.add(m);
+  };
+  panel(.5, 1.1, -1.1, .9, .5, 13, 0xfff2e0); panel(.9, .7, 1.2, .5, .9, 6, 0xdcecff); panel(-.9, 1, .2, 1.2, .35, 11);
+  panel(1.3, .18, -.1, .6, .12, 6); panel(.25, .22, -1.5, .5, .25, 7, 0xfff7ec);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(.20, .19, .18), side: THREE.DoubleSide })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.05; room.add(floor);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, .012, .01, 10).texture; pm.dispose();
+}
+const sun = new THREE.DirectionalLight(0xfff2e2, 1.5); sun.position.set(.5, 1.1, -.9); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -.0002; sun.shadow.normalBias = .0006;
+Object.assign(sun.shadow.camera, { left: -.21, right: .21, top: .21, bottom: -.21, near: .8, far: 2 }); scene.add(sun);
+
+let queued = false, model = null, fly = 0;
+const draw = () => { queued = false; const d = camera.position.distanceTo(controls.target); camera.near = Math.max(d * .08, .0004); camera.far = d + 3; camera.updateProjectionMatrix(); renderer.render(scene, camera); };
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+controls.addEventListener('change', ask);
+
+// Keep the turning point on the surface, so zooming always ends at the thing you point at.
+const ray = new THREE.Raycaster(), fwd = new THREE.Vector3();
+const settle = (x, y) => {
+  if (!model) return; cancelAnimationFrame(fly);
+  ray.setFromCamera(new THREE.Vector2(x, y), camera); const hit = ray.intersectObject(model, true)[0]; if (!hit) return;
+  camera.getWorldDirection(fwd); const depth = hit.point.clone().sub(camera.position).dot(fwd);
+  controls.target.copy(camera.position).addScaledVector(fwd, Math.max(depth, .0041));
+};
+const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2]; };
+let last = 0;
+canvas.addEventListener('wheel', e => { if (e.timeStamp - last > 60) settle(...at(e)); last = e.timeStamp; mark(null); }, { capture: true, passive: true });
+canvas.addEventListener('pointerdown', () => { cancelAnimationFrame(fly); if (camera.position.length() < .36) settle(0, 0); mark(null); }, { capture: true });
+canvas.addEventListener('keydown', e => {
+  const turn = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key], zoom = { '+': .85, '=': .85, '-': 1.18 }[e.key];
+  if (!turn && !zoom) return; e.preventDefault(); cancelAnimationFrame(fly);
+  if (zoom) settle(0, 0);
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  if (turn) { s.theta += turn[0]; s.phi = Math.min(Math.max(s.phi + turn[1], .02), Math.PI - .02); } else s.radius = Math.min(Math.max(s.radius * zoom, .004), 1.6);
+  camera.position.setFromSpherical(s).add(controls.target); controls.update(); ask();
+});
+
+const mark = id => { for (const b of $('views').children) b.setAttribute('aria-pressed', b.id === 'v-' + id); };
+const place = id => { const [, p, t] = VIEWS[id], a = new THREE.Vector3(...t), b = new THREE.Vector3(...p); const narrow = Math.max(1, 1.35 / camera.aspect); return [b.sub(a).multiplyScalar(narrow).add(a), a]; };
+const go = (id, now) => {
+  cancelAnimationFrame(fly); mark(id); $('say').textContent = VIEWS[id][3];
+  const [p1, t1] = place(id), p0 = camera.position.clone(), t0 = controls.target.clone();
+  if (now || still.matches) { camera.position.copy(p1); controls.target.copy(t1); controls.update(); ask(); return; }
+  const s0 = new THREE.Spherical().setFromVector3(p0.sub(t0)), s1 = new THREE.Spherical().setFromVector3(p1.clone().sub(t1));
+  let dt = s1.theta - s0.theta; dt = Math.atan2(Math.sin(dt), Math.cos(dt)); const start = performance.now();
+  const step = n => {
+    const k = Math.min((n - start) / 900, 1), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    controls.target.lerpVectors(t0, t1, e);
+    camera.position.setFromSpherical(new THREE.Spherical(s0.radius * (s1.radius / s0.radius) ** e, s0.phi + (s1.phi - s0.phi) * e, s0.theta + dt * e)).add(controls.target);
+    camera.lookAt(controls.target); ask(); if (k < 1) fly = requestAnimationFrame(step); else controls.update();
+  };
+  fly = requestAnimationFrame(step);
+};
+for (const id in VIEWS) { const b = document.createElement('button'); b.id = 'v-' + id; b.type = 'button'; b.textContent = VIEWS[id][0]; b.onclick = () => go(id); $('views').append(b); }
+
+let fitted = false;
+const resizer = new ResizeObserver(() => {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (!fitted) { fitted = true; go('whole', true); } ask();
+});
+resizer.observe(canvas);
+
+async function get(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const reader = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; load.textContent = `Loading the model, ${(n / 1e6).toFixed(1)} MB`; }
+  return new Blob(parts).arrayBuffer();
+}
+try {
+  const loader = new GLTFLoader();
+  loader.register(parser => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'plain-images' }; });
+  const gltf = await loader.parseAsync(await get(MODEL), '');
+  const sharp = renderer.capabilities.getMaxAnisotropy(), seen = new Set();
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return; o.castShadow = o.receiveShadow = true;
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) { const t = o.material[k]; if (t && !seen.has(t)) { seen.add(t); t.anisotropy = sharp; t.needsUpdate = true; } }
+  });
+  scene.add(gltf.scene); model = gltf.scene; load.hidden = true; renderer.shadowMap.needsUpdate = true; ask();
+  new THREE.TextureLoader().load('shadow.png', t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); f.rotation.x = -Math.PI / 2; scene.add(f); ask();
+  });
+} catch (e) { load.hidden = false; load.textContent = 'The model did not load. Reload the page to try again.'; console.error(e); }
+window.__v = { camera, controls, go, settle, ask };
+</script>
+</body>
+</html>

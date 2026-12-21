@@ -94,6 +94,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const project = findProject(params.slug);
   if (!project) notFound();
   const { page } = project;
+  const clip = page.video ?? project.video;
   const facts = factLine(project);
   const others = projectsWithPages().filter((p) => p !== project);
   // The home-page section the project is listed in.
@@ -136,9 +137,9 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         ) : null}
       </header>
 
-      {project.video ? (
+      {clip ? (
         <div className="pb-12">
-          <ProjectVideo video={project.video} />
+          <ProjectVideo video={clip} />
         </div>
       ) : page.images?.length ? (
         <div className="max-w-[760px] pb-12">
@@ -161,7 +162,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       ) : null}
 
       {page.targets ? (
-        <Section id="results" title="Results against the targets">
+        <Section id="results" title={page.targets.heading ?? 'Results against the targets'}>
           <div className="flex flex-col gap-5">
             <p className="max-w-measure">{page.targets.intro}</p>
             <ProjectTable table={page.targets.table} />

@@ -90,7 +90,7 @@ export const news: NewsItem[] = [
  * Shipped projects show under Projects, in this order; in-progress ones under
  * Building now, and planned ones under "Next" there. Projects with a `page`
  * get their own page at /projects/<slug>. The MIT guide asks for three or four
- * main projects; four are featured for now. The kitchen helper is a section
+ * main projects; five are featured for now. The kitchen helper is a section
  * of the arm project's page, not a project of its own.
  */
 export const projects: Project[] = [
@@ -452,6 +452,123 @@ export const projects: Project[] = [
   },
   // Every number in this entry comes from the Yomu repo, which is private, so there's no
   // code link. The file each number is from is named next to it, from that repo's root.
+  {
+    name: 'Home-mapping robot',
+    title: 'A robot that maps a flat it has never seen, then drives to the room you name',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'A small round robot is put down in a five-room flat it has never seen. It drives around until it has a map, then goes to the room you name. In simulation it mapped two different flats, three times each, and arrived on all 60 trips to a room without touching anything. One spot in flat A stayed off the map: about 1.5 m² beside the bed, behind a gap 47 cm wide.',
+    role: 'Solo project.',
+    stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
+    links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
+    image: {
+      src: '/projects/home-mapper/flat.webp',
+      alt: 'A furnished five-room flat seen from above with the walls cut low. A small round robot is just leaving the entrance, with red dots where its laser meets the walls.',
+      width: 1280,
+      height: 720,
+    },
+    page: {
+      slug: 'home-mapper',
+      video: {
+        webm: '/projects/home-mapper/home-mapper.webm',
+        mp4: '/projects/home-mapper/home-mapper.mp4',
+        poster: '/projects/home-mapper/home-mapper-poster.jpg',
+        width: 1280,
+        height: 720,
+        caption:
+          'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
+      },
+      targets: {
+        heading: 'Results',
+        intro:
+          'Three runs in each flat, one at a time, each with its own random wheel errors and ten trips to rooms picked at random. The numbers are copied from the saved output of the measuring script. The settings were tuned in these same two flats.',
+        table: {
+          head: ['Measured over all runs', 'Flat A', 'Flat B'],
+          rows: [
+            ['Runs that finished mapping', '3 of 3', '3 of 3'],
+            ['Floor mapped, average (lowest run)', '88.7% (88.6%)', '90.2% (89.9%)'],
+            ['Time to map the flat, average (longest run)', '178 s (228 s)', '152 s (156 s)'],
+            ['Distance from a mapped wall cell to the real wall, average', '1.0 cm', '1.3 cm'],
+            ['Room trips that arrived', '30 of 30', '30 of 30'],
+            ['Path driven against the shortest possible, median', '1.02 times', '1.01 times'],
+            ['Contacts with walls or furniture', '0', '0'],
+          ],
+        },
+      },
+      learned: [
+        'In the first full measurement, one run in flat A ended with the robot stuck between the coffee table and the sofa. It failed all ten room trips and still reported the flat as mapped. Flat A scored 20 out of 30. The gap is 55 cm wide and the robot is 34 cm, so it should have been easy.',
+        'The first guesses at the cause were wrong. A finer map alone didn’t fix it, and neither did turning on the spot earlier. The real cause was three small errors adding up: 5 cm map cells, laser noise that makes furniture look up to 3 cm closer, and a path that cut the corner. Together they used up the 10 cm the robot has on each side, and then every move looked like a collision, even backing out.',
+        'So a test came first: a script that drives the robot in and out of that gap over and over. Paths now keep to the middle of gaps, and the driving check uses 2.5 cm cells. The explorer can also back out the way it came, and when it can’t move it says “stuck” instead of “done”.',
+      ],
+      skills: [
+        'ROS 2 Jazzy: nodes in C++ and Python, launch files, actions, transforms',
+        'A frontier explorer written in C++, with its search tested apart from ROS',
+        'SLAM with slam_toolbox, and tuning Nav2’s planner, cost maps and path follower',
+        'Gazebo worlds generated from short layout files, and a robot described in xacro',
+        'Scoring a map against ground truth taken from the simulated world',
+        'Repeated runs with fixed seeds, in Docker without a screen',
+        '3D modelling in Blender with Python, and a Three.js viewer',
+      ],
+      goal: [
+        'A robot vacuum has this problem on its first day in a new home. Nobody gives it a floor plan. It has to decide where to look next, notice when nothing is left to see, and then use its own map to get around.',
+        'Two flats were built for the test, each 70 m² with five rooms and laid out differently, so the explorer isn’t fitted to one floor plan. slam_toolbox makes the map and Nav2 does the path planning and driving; both are open-source ROS 2 packages. The explorer that picks where to go, the two worlds, the wheel errors and the measuring are this project’s own.',
+      ],
+      details: {
+        heading: 'How it works',
+        steps: [
+          {
+            heading: 'Choosing where to look next',
+            text: [
+              'A frontier is a place where mapped floor meets the unknown. Once a second the explorer takes the newest map, finds every frontier the robot could reach, and groups them. Each group is scored by how far the drive is, with a small bonus for a wide one, and the best goes to Nav2 as the next goal.',
+              'Spots the robot can’t reach, or has already tried, go on a list so it doesn’t keep returning to them. When five searches in a row find nothing new, the flat is mapped.',
+            ],
+            figure: {
+              src: '/projects/home-mapper/coverage.webp',
+              width: 1500,
+              height: 510,
+              alt: 'Two line charts, flat A and flat B, with three runs each. Every line climbs quickly to about 85% of the floor and then flattens at about 89% in flat A and 90% in flat B. Runs in flat A end after 153, 153 and 228 seconds, and in flat B after about 150.',
+              caption: 'How much of the floor was on the map over time, one line per run.',
+            },
+            after: [
+              'The lines stop near 90%, not 100%. About 5% is a thin strip along the walls that the map draws as wall. In flat A another 1.5 m² lies beside the bed. The way in is a 47 cm gap between bed and desk. The robot is 34 cm wide, but the explorer wants about 25 cm free on each side of its centre, so it counts the gap as closed. In one test run with a tighter setting it got in, but mapping took 332 s and the robot came within 3 mm of the bath sink, so the careful setting stayed.',
+            ],
+          },
+          {
+            heading: 'Wheels that lie a little',
+            text: [
+              'The simulator’s wheels are perfect, which makes mapping too easy. A small node spoils them before the mapping sees them: distances come out 1% too long and turns 2% too large, with random slip on top. Those sizes are assumptions, not measurements from a real robot. The laser has 1 cm of noise.',
+            ],
+          },
+          {
+            heading: 'Going to a room',
+            text: [
+              'After mapping, the robot gets ten trips to rooms picked at random. A trip counts only if Nav2 says it arrived and the simulator agrees that the robot is within 35 cm of the point. The robot’s own opinion isn’t enough.',
+            ],
+          },
+          {
+            heading: 'What in the video is recorded, and what is drawn',
+            text: [
+              'The robot’s path, its turning wheels, the red laser dots, the blue route and the map in the corner are all from one recorded run. The furniture and the robot’s looks are drawn afterwards. In the simulator the flat is plain boxes, and each table and wall in the video stands exactly where its box stood. Walls are cut low so you can see over them.',
+            ],
+            figure: {
+              src: '/projects/home-mapper/robot.webp',
+              width: 1400,
+              height: 875,
+              alt: 'The robot from the front: a low, rounded body in off-white with a dark green top, a laser scanner on top, a camera bar in front, a small Malaysian flag and a visible wheel with metal spokes.',
+              caption: 'The robot’s 3D model. The camera is only part of the model for now; mapping uses the laser and the wheels.',
+            },
+          },
+        ],
+      },
+      notDone: [
+        'It has never run on a real robot. Real floors have chair legs, cables, rugs and people, and none of those are in the simulation.',
+        'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. Tests with a closed door, a third flat and worse wheels come next.',
+        'The robot doesn’t recognise rooms. Each room is a point given by hand, and the robot finds its own way there.',
+        'The settings were tuned in the same two flats they were measured in. A third flat would be a fairer test.',
+      ],
+    },
+  },
   {
     name: 'Yomu',
     title: 'Yomu: Japanese letters from city hall, explained in plain English',
