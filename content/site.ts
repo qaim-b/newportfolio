@@ -580,7 +580,7 @@ export const projects: Project[] = [
       poster: '/projects/tissot-prx/tissot-prx-poster.jpg',
       width: 1280,
       height: 720,
-      caption: 'The watch, and then every part of it. Modelled from photos and public specifications, and not connected to Tissot.',
+      caption: 'The watch, every part of it, its heartbeat slowed down, and the back. Modelled from photos and public specifications, and not connected to Tissot.',
     },
     page: {
       slug: 'tissot-prx',
