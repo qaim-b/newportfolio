@@ -563,8 +563,83 @@ export const projects: Project[] = [
       ],
     },
   },
-  // Every number in this entry comes from the Yomu repo, which is private, so there's no
-  // code link. The file each number is from is named next to it, from that repo's root.
+  {
+    name: 'Card table robot',
+    title: 'A robot arm that plays UNO against you',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'You hold your cards, the robot keeps its own in a wooden rack, and neither of you can peek. It picks up one card at a time with two fingers, reads it with a camera and plays by the rules. If your hand gets too close, it stops and waits. It all runs in simulation for now.',
+    role: 'Solo project.',
+    stack: 'ROS 2, C++ and Python, MuJoCo, OpenCV; the pictures in Blender',
+    links: [],
+    video: {
+      webm: '/projects/card-table-robot/card-table-robot.webm',
+      mp4: '/projects/card-table-robot/card-table-robot.mp4',
+      poster: '/projects/card-table-robot/card-table-robot-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption:
+        'One recorded game. The robot and the cards it handles move exactly as they did in the simulation; the room and the person are drawn on top. The card faces are our own drawing. UNO is a trademark of Mattel, which has no part in this.',
+    },
+    page: {
+      slug: 'card-table-robot',
+      targets: {
+        heading: 'How well it plays',
+        intro: 'The targets were set before testing. The robot’s control has changed since the first round of games, so whole games are being tested again.',
+        table: {
+          head: ['Test', 'Target', 'Result'],
+          rows: [
+            // docs of the runs: .ex/games_a (first round), .ex/d3.txt, .ex/stops_61.txt and stops_62.txt
+            ['Whole games without a mistake, first round', '20 of 20', '19 of 20'],
+            ['Cards read correctly, two cameras', '99%, none wrong', '2,158 of 2,160, none wrong'],
+            ['Stops when a hand comes close', 'Within 0.5 s', '0.38 s at most'],
+            ['Stops when someone presses STOP', 'Within 0.2 s', '0.16 s'],
+          ],
+          caption: 'The one failed game ended when the camera couldn’t tell a 9 from a 6. In the two readings it missed, the robot said it wasn’t sure instead of guessing.',
+        },
+      },
+      learned: [
+        'Picking up one thin card was harder than playing the game. Closing the fingers at a fixed spot dropped cards, and pressing harder picked up two. What worked was touch: the fingertip moves in until it feels the card’s edge, and only then pinches.',
+        'The fingertips were black at first, and so are UNO’s wild cards. The camera couldn’t tell where the finger ended and the card began. The fingertips are light grey now, and the reader says “not sure” when two cards look alike.',
+        'STOP looked fine until the joint speeds were plotted: the arm passed through zero, swung back and settled later than it should. The test now counts it as stopped only if it stays still.',
+      ],
+      skills: [
+        'ROS 2: nodes in C++ and Python with their own messages, services and actions',
+        'Inverse kinematics written for this arm, with checked paths',
+        'Gripping thin objects with contact and friction in MuJoCo',
+        'Reading cards with OpenCV',
+        'Safe stops around people',
+        'Repeatable tests, with a referee that compares what the robot believed with what really happened',
+      ],
+      goal: [
+        'A card game is a small, honest test of a robot that shares a table with a person. The objects are thin and slippery, half the information is hidden, and a hand is in the way every few seconds.',
+        'So the robot gets no help from the simulator. It has to read every card itself, keep count and choose a legal move.',
+      ],
+      details: {
+        heading: 'How it works',
+        steps: [
+          {
+            heading: 'Taking one card',
+            text: ['The closed fingertips press lightly on the top card and slide it towards the robot. The arm feels for the edge that now sticks out, and pinches it.'],
+          },
+          {
+            heading: 'Reading it',
+            text: ['One camera sits in the table and looks up at the card in the robot’s fingers. Another looks down at the pile. The reader finds the card by its colour, straightens the picture and compares the middle with the symbols it knows.'],
+          },
+          {
+            heading: 'Playing against a person',
+            text: ['The person in the test is a program that looks only at its own cards, plays by the rules and now and then hesitates. While a hand is over the middle of the table, the arm slows to a stop, and carries on when the hand is gone.'],
+          },
+        ],
+      },
+      notDone: [
+        'It has never held a real card. The simulated cards are thicker than real ones and never bend or stick together.',
+        'The robot follows a simple strategy and doesn’t think ahead.',
+        'The arm is a model of the ViperX 300 S. The program hasn’t run on a real arm yet.',
+      ],
+    },
+  },
   {
     name: 'Tissot PRX, inside and out',
     title: 'A Tissot PRX in 3D that you can turn over and take apart',
@@ -648,6 +723,8 @@ export const projects: Project[] = [
       ],
     },
   },
+  // Every number in this entry comes from the Yomu repo, which is private, so there's no
+  // code link. The file each number is from is named next to it, from that repo's root.
   {
     name: 'Yomu',
     title: 'Yomu: Japanese letters from city hall, explained in plain English',
@@ -908,17 +985,10 @@ export const projects: Project[] = [
     links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
   },
   {
-    name: 'A card table robot',
-    status: 'in-progress',
-    tier: 'featured',
-    summary: 'A robot arm that plays UNO against you, built in simulation with ROS 2. It reads its own cards with a camera and can already finish a full game. UNO is a trademark of Mattel, which has no part in this.',
-    links: [],
-  },
-  {
     name: 'Listen Popup',
     title: 'Listen Popup: live call captions that never leave your computer',
-    status: 'shipped',
-    tier: 'smaller',
+    status: 'in-progress',
+    tier: 'featured',
     summary: 'Live captions for both sides of a call, without your conversation leaving your computer. No account and no cloud. It’s out for Windows and Mac, and better accuracy and meeting notes come next.',
     stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
     links: [
@@ -1073,8 +1143,8 @@ export const experience: ExperienceEntry[] = [
       ', ',
       { text: 'motion control', href: '/projects/arm-motion-control' },
       ' and a ',
-      { text: 'card-playing robot', href: '#building-now' },
-      ' (in progress).',
+      { text: 'card-playing robot', href: '/projects/card-table-robot' },
+      '.',
     ],
   },
   {
