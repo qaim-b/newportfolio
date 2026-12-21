@@ -586,17 +586,19 @@ export const projects: Project[] = [
       slug: 'card-table-robot',
       targets: {
         heading: 'How well it plays',
-        intro: 'The targets were set before testing. The robot’s control has changed since the first round of games, so whole games are being tested again.',
+        intro: 'The targets were set before testing. After the first round, the robot’s control and its card reader were improved, and it played 40 new games.',
         table: {
           head: ['Test', 'Target', 'Result'],
           rows: [
             // docs of the runs: .ex/games_a (first round), .ex/d3.txt, .ex/stops_61.txt and stops_62.txt
+            // docs/results/d4_next_40.txt
             ['Whole games without a mistake, first round', '20 of 20', '19 of 20'],
+            ['Whole games without a mistake, after the changes', 'All', '40 of 40'],
             ['Cards read correctly, two cameras', '99%, none wrong', '2,158 of 2,160, none wrong'],
             ['Stops when a hand comes close', 'Within 0.5 s', '0.38 s at most'],
             ['Stops when someone presses STOP', 'Within 0.2 s', '0.16 s'],
           ],
-          caption: 'The one failed game ended when the camera couldn’t tell a 9 from a 6. In the two readings it missed, the robot said it wasn’t sure instead of guessing.',
+          caption: 'The one failed game, in the first round, ended when the camera couldn’t tell a 9 from a 6. In the two readings it missed, the robot said it wasn’t sure instead of guessing.',
         },
       },
       learned: [
