@@ -225,11 +225,13 @@ export type LogoName =
   | 'edu360'
   | 'japi'
   | 'longevity'
+  | 'mjvc'
   | 'msa'
   | 'oki'
   | 'shibaura'
   | 'sony'
   | 'um'
+  | 'umgb'
   | 'utokyo';
 
 export interface DatedEntry {

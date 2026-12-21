@@ -42,18 +42,8 @@ export default function DatedList({
   );
 }
 
-/** The heading-and-paragraph body used by Experience and Education rows. */
-export function Entry({ title, children }: { title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="text-[17px] font-semibold leading-[1.5] text-navy">{title}</h3>
-      {children ? <p>{children}</p> : null}
-    </div>
-  );
-}
-
 /**
- * An Experience or Education row: the logo in a white box on the left, then the
+ * An Experience, Education or Extracurricular row: the logo in a white box on the left, then the
  * title with its dates at the right edge. On phones the logo sits above. The
  * title already names the place, so the logo has no alt text.
  */

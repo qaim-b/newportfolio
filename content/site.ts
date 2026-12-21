@@ -90,10 +90,123 @@ export const news: NewsItem[] = [
  * Shipped projects show under Projects, in this order; in-progress ones under
  * Building now, and planned ones under "Next" there. Projects with a `page`
  * get their own page at /projects/<slug>. The MIT guide asks for three or four
- * main projects; five are featured for now. The kitchen helper is a section
- * of the arm project's page, not a project of its own.
+ * main projects; five are featured for now. The owner's order: home-mapping
+ * robot, arm, card table robot (when done), watches (when done), Yomu, then the
+ * rest, with Listen Popup last under Building now. The kitchen helper is a
+ * section of the arm project's page, not a project of its own.
  */
 export const projects: Project[] = [
+  {
+    name: 'Home-mapping robot',
+    title: 'A robot that maps a flat it has never seen, then drives to the room you name',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'A small round robot is put down in a five-room flat it has never seen. It drives around until it has a map, then goes to the room you name. In simulation it mapped two different flats, three times each, and arrived on all 60 trips to a room without touching anything. One spot in flat A stayed off the map: about 1.5 m² beside the bed, behind a gap 47 cm wide.',
+    role: 'Solo project.',
+    stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
+    links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
+    video: {
+      webm: '/projects/home-mapper/home-mapper.webm',
+      mp4: '/projects/home-mapper/home-mapper.mp4',
+      poster: '/projects/home-mapper/home-mapper-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption:
+        'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
+    },
+    page: {
+      slug: 'home-mapper',
+      targets: {
+        heading: 'Results',
+        intro:
+          'Three runs in each flat, one at a time, each with its own random wheel errors and ten trips to rooms picked at random. The numbers are copied from the saved output of the measuring script. The settings were tuned in these same two flats.',
+        table: {
+          head: ['Measured over all runs', 'Flat A', 'Flat B'],
+          rows: [
+            ['Runs that finished mapping', '3 of 3', '3 of 3'],
+            ['Floor mapped, average (lowest run)', '88.7% (88.6%)', '90.2% (89.9%)'],
+            ['Time to map the flat, average (longest run)', '178 s (228 s)', '152 s (156 s)'],
+            ['Distance from a mapped wall cell to the real wall, average', '1.0 cm', '1.3 cm'],
+            ['Room trips that arrived', '30 of 30', '30 of 30'],
+            ['Path driven against the shortest possible, median', '1.02 times', '1.01 times'],
+            ['Contacts with walls or furniture', '0', '0'],
+          ],
+        },
+      },
+      learned: [
+        'In the first full measurement, one run in flat A ended with the robot stuck between the coffee table and the sofa. It failed all ten room trips and still reported the flat as mapped. Flat A scored 20 out of 30. The gap is 55 cm wide and the robot is 34 cm, so it should have been easy.',
+        'The first guesses at the cause were wrong. A finer map alone didn’t fix it, and neither did turning on the spot earlier. The real cause was three small errors adding up: 5 cm map cells, laser noise that makes furniture look up to 3 cm closer, and a path that cut the corner. Together they used up the 10 cm the robot has on each side, and then every move looked like a collision, even backing out.',
+        'So a test came first: a script that drives the robot in and out of that gap over and over. Paths now keep to the middle of gaps, and the driving check uses 2.5 cm cells. The explorer can also back out the way it came, and when it can’t move it says “stuck” instead of “done”.',
+      ],
+      skills: [
+        'ROS 2 Jazzy: nodes in C++ and Python, launch files, actions, transforms',
+        'A frontier explorer written in C++, with its search tested apart from ROS',
+        'SLAM with slam_toolbox, and tuning Nav2’s planner, cost maps and path follower',
+        'Gazebo worlds generated from short layout files, and a robot described in xacro',
+        'Scoring a map against ground truth taken from the simulated world',
+        'Repeated runs with fixed seeds, in Docker without a screen',
+        '3D modelling in Blender with Python, and a Three.js viewer',
+      ],
+      goal: [
+        'A robot vacuum has this problem on its first day in a new home. Nobody gives it a floor plan. It has to decide where to look next, notice when nothing is left to see, and then use its own map to get around.',
+        'Two flats were built for the test, each 70 m² with five rooms and laid out differently, so the explorer isn’t fitted to one floor plan. slam_toolbox makes the map and Nav2 does the path planning and driving; both are open-source ROS 2 packages. The explorer that picks where to go, the two worlds, the wheel errors and the measuring are this project’s own.',
+      ],
+      details: {
+        heading: 'How it works',
+        steps: [
+          {
+            heading: 'Choosing where to look next',
+            text: [
+              'A frontier is a place where mapped floor meets the unknown. Once a second the explorer takes the newest map, finds every frontier the robot could reach, and groups them. Each group is scored by how far the drive is, with a small bonus for a wide one, and the best goes to Nav2 as the next goal.',
+              'Spots the robot can’t reach, or has already tried, go on a list so it doesn’t keep returning to them. When five searches in a row find nothing new, the flat is mapped.',
+            ],
+            figure: {
+              src: '/projects/home-mapper/coverage.webp',
+              width: 1500,
+              height: 510,
+              alt: 'Two line charts, flat A and flat B, with three runs each. Every line climbs quickly to about 85% of the floor and then flattens at about 89% in flat A and 90% in flat B. Runs in flat A end after 153, 153 and 228 seconds, and in flat B after about 150.',
+              caption: 'How much of the floor was on the map over time, one line per run.',
+            },
+            after: [
+              'The lines stop near 90%, not 100%. About 5% is a thin strip along the walls that the map draws as wall. In flat A another 1.5 m² lies beside the bed. The way in is a 47 cm gap between bed and desk. The robot is 34 cm wide, but the explorer wants about 25 cm free on each side of its centre, so it counts the gap as closed. In one test run with a tighter setting it got in, but mapping took 332 s and the robot came within 3 mm of the bath sink, so the careful setting stayed.',
+            ],
+          },
+          {
+            heading: 'Wheels that lie a little',
+            text: [
+              'The simulator’s wheels are perfect, which makes mapping too easy. A small node spoils them before the mapping sees them: distances come out 1% too long and turns 2% too large, with random slip on top. Those sizes are assumptions, not measurements from a real robot. The laser has 1 cm of noise.',
+            ],
+          },
+          {
+            heading: 'Going to a room',
+            text: [
+              'After mapping, the robot gets ten trips to rooms picked at random. A trip counts only if Nav2 says it arrived and the simulator agrees that the robot is within 35 cm of the point. The robot’s own opinion isn’t enough.',
+            ],
+          },
+          {
+            heading: 'What in the video is recorded, and what is drawn',
+            text: [
+              'The robot’s path, its turning wheels, the red laser dots, the blue route and the map in the corner are all from one recorded run. The furniture and the robot’s looks are drawn afterwards. In the simulator the flat is plain boxes, and each table and wall in the video stands exactly where its box stood. Walls are cut low so you can see over them.',
+            ],
+            figure: {
+              src: '/projects/home-mapper/robot.webp',
+              width: 1400,
+              height: 875,
+              alt: 'The robot from the front: a low, rounded body in off-white with a dark green top, a laser scanner on top, a camera bar in front, a small Malaysian flag and a visible wheel with metal spokes.',
+              caption: 'The robot’s 3D model. The camera is only part of the model for now; mapping uses the laser and the wheels.',
+            },
+          },
+        ],
+      },
+      notDone: [
+        'It has never run on a real robot. Real floors have chair legs, cables, rugs and people, and none of those are in the simulation.',
+        'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. Tests with a closed door, a third flat and worse wheels come next.',
+        'The robot doesn’t recognise rooms. Each room is a point given by hand, and the robot finds its own way there.',
+        'The settings were tuned in the same two flats they were measured in. A third flat would be a fairer test.',
+      ],
+    },
+  },
   {
     name: 'Arm motion control',
     title: 'Arm motion control: a simulated arm that stocks shelves, from motion planning to motor torques',
@@ -450,117 +563,6 @@ export const projects: Project[] = [
       ],
     },
   },
-  {
-    name: 'Home-mapping robot',
-    title: 'A robot that maps a flat it has never seen, then drives to the room you name',
-    status: 'shipped',
-    tier: 'featured',
-    summary:
-      'A small round robot is put down in a five-room flat it has never seen. It drives around until it has a map, then goes to the room you name. In simulation it mapped two different flats, three times each, and arrived on all 60 trips to a room without touching anything. One spot in flat A stayed off the map: about 1.5 m² beside the bed, behind a gap 47 cm wide.',
-    role: 'Solo project.',
-    stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
-    links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
-    video: {
-      webm: '/projects/home-mapper/home-mapper.webm',
-      mp4: '/projects/home-mapper/home-mapper.mp4',
-      poster: '/projects/home-mapper/home-mapper-poster.jpg',
-      width: 1280,
-      height: 720,
-      caption:
-        'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
-    },
-    page: {
-      slug: 'home-mapper',
-      targets: {
-        heading: 'Results',
-        intro:
-          'Three runs in each flat, one at a time, each with its own random wheel errors and ten trips to rooms picked at random. The numbers are copied from the saved output of the measuring script. The settings were tuned in these same two flats.',
-        table: {
-          head: ['Measured over all runs', 'Flat A', 'Flat B'],
-          rows: [
-            ['Runs that finished mapping', '3 of 3', '3 of 3'],
-            ['Floor mapped, average (lowest run)', '88.7% (88.6%)', '90.2% (89.9%)'],
-            ['Time to map the flat, average (longest run)', '178 s (228 s)', '152 s (156 s)'],
-            ['Distance from a mapped wall cell to the real wall, average', '1.0 cm', '1.3 cm'],
-            ['Room trips that arrived', '30 of 30', '30 of 30'],
-            ['Path driven against the shortest possible, median', '1.02 times', '1.01 times'],
-            ['Contacts with walls or furniture', '0', '0'],
-          ],
-        },
-      },
-      learned: [
-        'In the first full measurement, one run in flat A ended with the robot stuck between the coffee table and the sofa. It failed all ten room trips and still reported the flat as mapped. Flat A scored 20 out of 30. The gap is 55 cm wide and the robot is 34 cm, so it should have been easy.',
-        'The first guesses at the cause were wrong. A finer map alone didn’t fix it, and neither did turning on the spot earlier. The real cause was three small errors adding up: 5 cm map cells, laser noise that makes furniture look up to 3 cm closer, and a path that cut the corner. Together they used up the 10 cm the robot has on each side, and then every move looked like a collision, even backing out.',
-        'So a test came first: a script that drives the robot in and out of that gap over and over. Paths now keep to the middle of gaps, and the driving check uses 2.5 cm cells. The explorer can also back out the way it came, and when it can’t move it says “stuck” instead of “done”.',
-      ],
-      skills: [
-        'ROS 2 Jazzy: nodes in C++ and Python, launch files, actions, transforms',
-        'A frontier explorer written in C++, with its search tested apart from ROS',
-        'SLAM with slam_toolbox, and tuning Nav2’s planner, cost maps and path follower',
-        'Gazebo worlds generated from short layout files, and a robot described in xacro',
-        'Scoring a map against ground truth taken from the simulated world',
-        'Repeated runs with fixed seeds, in Docker without a screen',
-        '3D modelling in Blender with Python, and a Three.js viewer',
-      ],
-      goal: [
-        'A robot vacuum has this problem on its first day in a new home. Nobody gives it a floor plan. It has to decide where to look next, notice when nothing is left to see, and then use its own map to get around.',
-        'Two flats were built for the test, each 70 m² with five rooms and laid out differently, so the explorer isn’t fitted to one floor plan. slam_toolbox makes the map and Nav2 does the path planning and driving; both are open-source ROS 2 packages. The explorer that picks where to go, the two worlds, the wheel errors and the measuring are this project’s own.',
-      ],
-      details: {
-        heading: 'How it works',
-        steps: [
-          {
-            heading: 'Choosing where to look next',
-            text: [
-              'A frontier is a place where mapped floor meets the unknown. Once a second the explorer takes the newest map, finds every frontier the robot could reach, and groups them. Each group is scored by how far the drive is, with a small bonus for a wide one, and the best goes to Nav2 as the next goal.',
-              'Spots the robot can’t reach, or has already tried, go on a list so it doesn’t keep returning to them. When five searches in a row find nothing new, the flat is mapped.',
-            ],
-            figure: {
-              src: '/projects/home-mapper/coverage.webp',
-              width: 1500,
-              height: 510,
-              alt: 'Two line charts, flat A and flat B, with three runs each. Every line climbs quickly to about 85% of the floor and then flattens at about 89% in flat A and 90% in flat B. Runs in flat A end after 153, 153 and 228 seconds, and in flat B after about 150.',
-              caption: 'How much of the floor was on the map over time, one line per run.',
-            },
-            after: [
-              'The lines stop near 90%, not 100%. About 5% is a thin strip along the walls that the map draws as wall. In flat A another 1.5 m² lies beside the bed. The way in is a 47 cm gap between bed and desk. The robot is 34 cm wide, but the explorer wants about 25 cm free on each side of its centre, so it counts the gap as closed. In one test run with a tighter setting it got in, but mapping took 332 s and the robot came within 3 mm of the bath sink, so the careful setting stayed.',
-            ],
-          },
-          {
-            heading: 'Wheels that lie a little',
-            text: [
-              'The simulator’s wheels are perfect, which makes mapping too easy. A small node spoils them before the mapping sees them: distances come out 1% too long and turns 2% too large, with random slip on top. Those sizes are assumptions, not measurements from a real robot. The laser has 1 cm of noise.',
-            ],
-          },
-          {
-            heading: 'Going to a room',
-            text: [
-              'After mapping, the robot gets ten trips to rooms picked at random. A trip counts only if Nav2 says it arrived and the simulator agrees that the robot is within 35 cm of the point. The robot’s own opinion isn’t enough.',
-            ],
-          },
-          {
-            heading: 'What in the video is recorded, and what is drawn',
-            text: [
-              'The robot’s path, its turning wheels, the red laser dots, the blue route and the map in the corner are all from one recorded run. The furniture and the robot’s looks are drawn afterwards. In the simulator the flat is plain boxes, and each table and wall in the video stands exactly where its box stood. Walls are cut low so you can see over them.',
-            ],
-            figure: {
-              src: '/projects/home-mapper/robot.webp',
-              width: 1400,
-              height: 875,
-              alt: 'The robot from the front: a low, rounded body in off-white with a dark green top, a laser scanner on top, a camera bar in front, a small Malaysian flag and a visible wheel with metal spokes.',
-              caption: 'The robot’s 3D model. The camera is only part of the model for now; mapping uses the laser and the wheels.',
-            },
-          },
-        ],
-      },
-      notDone: [
-        'It has never run on a real robot. Real floors have chair legs, cables, rugs and people, and none of those are in the simulation.',
-        'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. Tests with a closed door, a third flat and worse wheels come next.',
-        'The robot doesn’t recognise rooms. Each room is a point given by hand, and the robot finds its own way there.',
-        'The settings were tuned in the same two flats they were measured in. A third flat would be a fairer test.',
-      ],
-    },
-  },
   // Every number in this entry comes from the Yomu repo, which is private, so there's no
   // code link. The file each number is from is named next to it, from that repo's root.
   {
@@ -819,7 +821,26 @@ export const projects: Project[] = [
       { label: 'demo', href: 'https://the-green-pulse-project.streamlit.app/' },
     ],
   },
-  // Building now: released and still being worked on.
+  // Building now.
+  {
+    // The site calls itself "JAN | Japan Alumni Network". The facts and numbers are the
+    // ones in the JAPI product and solutions engineer entry under `experience` below.
+    name: 'JAN',
+    status: 'in-progress',
+    tier: 'featured',
+    summary:
+      'JAPI’s career platform for international students in Japan. I built it as its only developer: backend, frontend, data and deployment. I’m still at JAPI, now as a digital strategy consultant, and the platform’s user base is still growing.',
+    links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
+  },
+  {
+    name: 'A card table robot',
+    status: 'in-progress',
+    tier: 'featured',
+    summary:
+      'A robot arm that plays UNO against one person, in simulation. It takes cards from the deck with a two-finger gripper, reads them with a camera and keeps its hand in a small rack, while the person holds their own cards. It has played full games from the first deal to the last card. It’s now being tested over many more, and its video comes after that. UNO is a trademark of Mattel, which has no part in this.',
+    stack: 'ROS 2, C++, Python, MuJoCo, OpenCV',
+    links: [],
+  },
   {
     name: 'Listen Popup',
     title: 'Listen Popup: live call captions that never leave your computer',
@@ -854,23 +875,13 @@ export const projects: Project[] = [
       },
     },
   },
-  {
-    // The site calls itself "JAN | Japan Alumni Network". The facts and numbers are the
-    // ones in the JAPI product and solutions engineer entry under `experience` below.
-    name: 'JAN',
-    status: 'in-progress',
-    tier: 'featured',
-    summary:
-      'The Japan Alumni Network’s career platform for international students in Japan. I built it as its only developer: backend, frontend, data and deployment. I’m still at JAPI, now as a digital strategy consultant, and the platform’s user base is still growing.',
-    links: [{ label: 'ja-network.com', href: 'https://ja-network.com/' }],
-  },
   // Building now, under "Next": planned, not started.
   {
-    name: 'A card table robot',
+    name: 'Five watches, inside and out',
     status: 'planned',
     tier: 'featured',
     summary:
-      'A camera would read each card while the arm shuffles and deals a deck of UNO cards and plays UNO one-on-one against you. It would also play simple games with a standard deck, such as 21 (blackjack). The games go turn by turn, so the arm never has to move fast and can stay slow and safe around your hands.',
+      'Five real watches, from a first-salary one to one for the top of a career, modelled in 3D with their movements inside. You’d take each one apart, turn it around and try it on your wrist, and see how it keeps time.',
     links: [],
   },
   {
@@ -882,15 +893,32 @@ export const projects: Project[] = [
       'You’d write the rules of a game in a plain Markdown file and give it to the robot, which reads them and plays against you. An illegal move or a lost round becomes feedback for reinforcement learning, and you can correct it in the middle of a game, so it gets better from its mistakes. The first game will be a traditional Malaysian one.',
     links: [],
   },
+  {
+    name: 'A drone that checks bridges for cracks',
+    status: 'planned',
+    tier: 'featured',
+    summary:
+      'A small drone would fly around an old river bridge in gusty wind, keep a safe distance and photograph every surface. The result would be a 3D model of the bridge with each crack marked and measured, checked against cracks whose size is already known. In simulation, with ROS 2.',
+    links: [],
+  },
+  {
+    name: 'A four-legged robot that learns to hike',
+    status: 'planned',
+    tier: 'featured',
+    summary:
+      'A robot dog would start out unable to stand and learn, by trial and error in simulation, to walk a mountain trail with roots, wet rocks and stairs. The test is a trail it has never seen: how far it gets before it falls.',
+    links: [],
+  },
 ];
 
 export const buildingNowIntro =
-  'Two projects that are out and still being worked on. Under Next are three planned ones that haven’t started.';
+  'Two projects that are out and still being worked on, and a card-playing robot that isn’t finished yet. Under Next are four planned ones that haven’t started.';
 
 /** Committees and volunteer work, newest first. */
 export const extracurricular: ExperienceEntry[] = [
   {
     period: '2026',
+    logo: 'mjvc',
     title: 'IT committee and poster presenter, Malaysia-Japan Visionaries Conference 2026 (MJVC2026)',
     description: [
       'The Malaysia-Japan Academic Association’s conference, run to build academic, technological and cultural ties between the two countries. Researchers, students and people from industry present papers and posters, swap what they know and meet others working on the same problems. The 2026 edition ran 5 to 7 December at the International Conference Center Hiroshima, on the theme “Academia, Industry, and Society: Towards Co-Creating a Sustainable Future”. ',
@@ -909,6 +937,7 @@ export const extracurricular: ExperienceEntry[] = [
   },
   {
     period: 'Oct 2023 – Feb 2025',
+    logo: 'umgb',
     title: 'Founder and president, UMGB XI Football Team, Universiti Malaya',
     description: [
       'I started a football team for exchange and international students at Universiti Malaya. We recruited through social media, orientation booths and brochures, and grew to more than 150 players from over 30 countries. The team won the Trivela League and finished third in the KL Social League. I also designed and sold the team jerseys and ran the budget with our treasurer, and Universiti Malaya’s International Relations Office gave us RM2,000 in funding.',
@@ -920,13 +949,6 @@ export const extracurricular: ExperienceEntry[] = [
         height: 1204,
         alt: 'Collage of a UMGB XI futsal session: players in orange bibs on an indoor pitch, and a team photo of about thirty players.',
         caption: 'A futsal session at Sports Barn, Petaling Jaya, September 2023.',
-      },
-      {
-        src: '/experience/umgb-crest.webp',
-        width: 800,
-        height: 800,
-        alt: 'UMGB XI crest: a tiger inside a pink ring reading UM Global Buddies XI, Unity in Diversity.',
-        caption: 'The team crest.',
       },
       {
         src: '/experience/umgb-jersey.webp',
@@ -945,7 +967,7 @@ export const experience: ExperienceEntry[] = [
   {
     period: 'Oct 2026 – now',
     logo: 'japi',
-    title: 'Digital strategy consultant, JAPI (Japan Alumni Network)',
+    title: 'Digital strategy consultant, JAPI',
     description: ['Same company, new role. I’m still at JAPI: in October 2026 I moved from product and solutions engineer (further down) to digital strategy.'],
   },
   {
@@ -953,7 +975,7 @@ export const experience: ExperienceEntry[] = [
     logo: 'oki',
     title: 'Student consultant, Oki Electric',
     description: [
-      'Course project with OKI’s R&D team, in a group of seven UTokyo students. We asked whether a 2040-class network would make city traffic smoother and safer. To test it, we ran a traffic simulator (SUMO) and a network simulator (ns-3) together on 1 km² of central Luxembourg at rush hour: 8 cases, 2 runs each. A 3 ms network did no better than 15 ms 5G. Our simple junction rules caused jams and collisions, so there’s no safety result yet. In December we took the model to OKI’s Warabi System Center for feedback from their engineers. Budget ¥200,000.',
+      'Course project with OKI’s R&D team, in a group of seven. We simulated city traffic on a 2040-class network: 3 ms did no better than 15 ms 5G.',
     ],
     images: [
       {
@@ -977,6 +999,10 @@ export const experience: ExperienceEntry[] = [
     period: 'Jun 2026 – now',
     logo: 'msa',
     title: 'Brand strategy ambassador, MEXT Scholars Association',
+    // TODO(owner): numbers, e.g. members, events, people helped.
+    description: [
+      'Ambassador for the MEXT scholarship in the Tokyo area. I work on the association’s brand strategy and help scholars and the community here.',
+    ],
   },
   {
     period: 'Mar 2026 – now',
@@ -991,15 +1017,21 @@ export const experience: ExperienceEntry[] = [
     logo: 'utokyo',
     title: 'Graduate research assistant (robotics), GVLab, University of Tokyo',
     description: [
-      'My research is on human–robot interaction. For Pepper I wrote the teleoperation tool listed under ',
-      { text: 'Projects', href: '#projects' },
-      ', which drives the robot’s arm from a game controller. Alongside that I work on real-time sensing and response systems.',
+      'My research is on human–robot interaction. In the lab I built ',
+      { text: 'Pepper teleoperation', href: '/projects/pepper-teleoperation' },
+      '; my own projects are ',
+      { text: 'robot mapping (SLAM)', href: '/projects/home-mapper' },
+      ', ',
+      { text: 'motion control', href: '/projects/arm-motion-control' },
+      ' and a ',
+      { text: 'card-playing robot', href: '#building-now' },
+      ' (in progress).',
     ],
   },
   {
     period: 'Mar – Oct 2026',
     logo: 'japi',
-    title: 'Product and solutions engineer, JAPI (Japan Alumni Network)',
+    title: 'Product and solutions engineer, JAPI',
     description: [
       'In practice I was the only developer on ',
       { text: 'JAPI’s career platform', href: 'https://ja-network.com/' },

@@ -1,5 +1,5 @@
 import { extracurricular } from '@/content/site';
-import DatedList, { Entry } from './DatedList';
+import { LogoRow } from './DatedList';
 import EntryPictures from './EntryPictures';
 import Rich from './Rich';
 import Section from './Section';
@@ -9,18 +9,18 @@ export default function Extracurricular() {
   if (extracurricular.length === 0) return null;
   return (
     <Section id="extracurricular" title="Extracurricular">
-      <DatedList
-        rows={extracurricular.map((item) => ({
-          key: `${item.period}-${item.title}`,
-          label: item.period,
-          content: (
-            <>
-              <Entry title={item.title}>{item.description ? <Rich text={item.description} /> : null}</Entry>
-              {item.images?.length ? <EntryPictures images={item.images} /> : null}
-            </>
-          ),
-        }))}
-      />
+      <ul role="list" className="flex max-w-[900px] flex-col gap-8">
+        {extracurricular.map((item) => (
+          <LogoRow key={`${item.period}-${item.title}`} logo={item.logo} title={item.title} period={item.period}>
+            {item.description ? (
+              <p>
+                <Rich text={item.description} />
+              </p>
+            ) : null}
+            {item.images?.length ? <EntryPictures images={item.images} /> : null}
+          </LogoRow>
+        ))}
+      </ul>
     </Section>
   );
 }
