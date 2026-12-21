@@ -450,8 +450,6 @@ export const projects: Project[] = [
       ],
     },
   },
-  // Every number in this entry comes from the Yomu repo, which is private, so there's no
-  // code link. The file each number is from is named next to it, from that repo's root.
   {
     name: 'Home-mapping robot',
     title: 'A robot that maps a flat it has never seen, then drives to the room you name',
@@ -462,23 +460,17 @@ export const projects: Project[] = [
     role: 'Solo project.',
     stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
     links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
-    image: {
-      src: '/projects/home-mapper/flat.webp',
-      alt: 'A furnished five-room flat seen from above with the walls cut low. A small round robot is just leaving the entrance, with red dots where its laser meets the walls.',
+    video: {
+      webm: '/projects/home-mapper/home-mapper.webm',
+      mp4: '/projects/home-mapper/home-mapper.mp4',
+      poster: '/projects/home-mapper/home-mapper-poster.jpg',
       width: 1280,
       height: 720,
+      caption:
+        'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
     },
     page: {
       slug: 'home-mapper',
-      video: {
-        webm: '/projects/home-mapper/home-mapper.webm',
-        mp4: '/projects/home-mapper/home-mapper.mp4',
-        poster: '/projects/home-mapper/home-mapper-poster.jpg',
-        width: 1280,
-        height: 720,
-        caption:
-          'One recorded run in flat A. Mapping is shown at five times its real speed and the trips at three times. The robot’s path, the red laser dots, the blue route and the map in the corner come from the simulation; the furniture and the robot’s looks are drawn on top.',
-      },
       targets: {
         heading: 'Results',
         intro:
@@ -569,6 +561,8 @@ export const projects: Project[] = [
       ],
     },
   },
+  // Every number in this entry comes from the Yomu repo, which is private, so there's no
+  // code link. The file each number is from is named next to it, from that repo's root.
   {
     name: 'Yomu',
     title: 'Yomu: Japanese letters from city hall, explained in plain English',

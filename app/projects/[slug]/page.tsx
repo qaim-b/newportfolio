@@ -94,7 +94,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const project = findProject(params.slug);
   if (!project) notFound();
   const { page } = project;
-  const clip = page.video ?? project.video;
+  const clip = project.video;
   const facts = factLine(project);
   const others = projectsWithPages().filter((p) => p !== project);
   // The home-page section the project is listed in.
