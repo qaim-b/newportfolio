@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LogoName } from '@/content/types';
 
 export interface DatedRow {
   key: string;
@@ -48,5 +49,47 @@ export function Entry({ title, children }: { title: ReactNode; children?: ReactN
       <h3 className="text-[17px] font-semibold leading-[1.5] text-navy">{title}</h3>
       {children ? <p>{children}</p> : null}
     </div>
+  );
+}
+
+/**
+ * An Experience or Education row: the logo in a white box on the left, then the
+ * title with its dates at the right edge. On phones the logo sits above. The
+ * title already names the place, so the logo has no alt text.
+ */
+export function LogoRow({
+  logo,
+  title,
+  period,
+  children,
+}: {
+  logo?: LogoName;
+  title: ReactNode;
+  period: string;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[140px_minmax(0,1fr)]">
+      <div>
+        {logo ? (
+          <div className="flex h-[60px] w-[128px] items-center justify-center rounded border border-rule bg-white sm:h-[68px] sm:w-[140px]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- small, already sized */}
+            <img
+              src={`/logos/${logo}.webp`}
+              alt=""
+              loading="lazy"
+              className="max-h-[44px] max-w-[104px] object-contain sm:max-h-[50px] sm:max-w-[114px]"
+            />
+          </div>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-col gap-x-6 sm:flex-row sm:justify-between">
+          <h3 className="text-[17px] font-semibold leading-[1.5] text-navy">{title}</h3>
+          <p className="shrink-0 text-[15px] leading-[1.7] text-muted tabular-nums">{period}</p>
+        </div>
+        {children}
+      </div>
+    </li>
   );
 }

@@ -218,7 +218,22 @@ export interface Project {
   page?: ProjectPage;
 }
 
+/** File name in public/logos, without .webp. Trademarks of their owners, shown only to name the place. */
+export type LogoName =
+  | '180dc'
+  | 'cempaka'
+  | 'edu360'
+  | 'japi'
+  | 'longevity'
+  | 'msa'
+  | 'oki'
+  | 'shibaura'
+  | 'sony'
+  | 'um'
+  | 'utokyo';
+
 export interface DatedEntry {
+  logo?: LogoName;
   period: string;
   title: string;
   description?: string;
@@ -226,6 +241,7 @@ export interface DatedEntry {
 
 /** A role under Experience: "Role, organisation" as the title. Parts of the description may be links. */
 export interface ExperienceEntry {
+  logo?: LogoName;
   period: string;
   title: string;
   description?: RichText;

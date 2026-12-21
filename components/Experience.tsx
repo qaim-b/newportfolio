@@ -1,5 +1,5 @@
 import { experience } from '@/content/site';
-import DatedList, { Entry } from './DatedList';
+import { LogoRow } from './DatedList';
 import EntryPictures from './EntryPictures';
 import Rich from './Rich';
 import Section from './Section';
@@ -7,18 +7,18 @@ import Section from './Section';
 export default function Experience() {
   return (
     <Section id="experience" title="Experience">
-      <DatedList
-        rows={experience.map((job) => ({
-          key: `${job.period}-${job.title}`,
-          label: job.period,
-          content: (
-            <>
-              <Entry title={job.title}>{job.description ? <Rich text={job.description} /> : null}</Entry>
-              {job.images?.length ? <EntryPictures images={job.images} /> : null}
-            </>
-          ),
-        }))}
-      />
+      <ul role="list" className="flex max-w-[900px] flex-col gap-8">
+        {experience.map((job) => (
+          <LogoRow key={`${job.period}-${job.title}`} logo={job.logo} title={job.title} period={job.period}>
+            {job.description ? (
+              <p>
+                <Rich text={job.description} />
+              </p>
+            ) : null}
+            {job.images?.length ? <EntryPictures images={job.images} /> : null}
+          </LogoRow>
+        ))}
+      </ul>
     </Section>
   );
 }

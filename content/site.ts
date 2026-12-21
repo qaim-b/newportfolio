@@ -944,11 +944,13 @@ export const experience: ExperienceEntry[] = [
   // TODO(owner): add a line
   {
     period: 'Oct 2026 – now',
+    logo: 'japi',
     title: 'Digital strategy consultant, JAPI (Japan Alumni Network)',
     description: ['Same company, new role. I’m still at JAPI: in October 2026 I moved from product and solutions engineer (further down) to digital strategy.'],
   },
   {
     period: 'Oct 2026 – now',
+    logo: 'oki',
     title: 'Student consultant, Oki Electric',
     description: [
       'Course project with OKI’s R&D team, in a group of seven UTokyo students. We asked whether a 2040-class network would make city traffic smoother and safer. To test it, we ran a traffic simulator (SUMO) and a network simulator (ns-3) together on 1 km² of central Luxembourg at rush hour: 8 cases, 2 runs each. A 3 ms network did no better than 15 ms 5G. Our simple junction rules caused jams and collisions, so there’s no safety result yet. In December we took the model to OKI’s Warabi System Center for feedback from their engineers. Budget ¥200,000.',
@@ -973,10 +975,12 @@ export const experience: ExperienceEntry[] = [
   // TODO(owner): add a line
   {
     period: 'Jun 2026 – now',
+    logo: 'msa',
     title: 'Brand strategy ambassador, MEXT Scholars Association',
   },
   {
     period: 'Mar 2026 – now',
+    logo: 'longevity',
     title: 'Sustainability analyst (data and engineering), Longevity Partners',
     description: [
       'I’ve built data pipelines, benchmarking models and dashboards for global real estate portfolios, including those of Goldman Sachs, Aberdeen and PAG. I also automated reporting and the quality checks on large asset datasets.',
@@ -984,6 +988,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     period: 'Oct 2025 – now',
+    logo: 'utokyo',
     title: 'Graduate research assistant (robotics), GVLab, University of Tokyo',
     description: [
       'My research is on human–robot interaction. For Pepper I wrote the teleoperation tool listed under ',
@@ -993,6 +998,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     period: 'Mar – Oct 2026',
+    logo: 'japi',
     title: 'Product and solutions engineer, JAPI (Japan Alumni Network)',
     description: [
       'In practice I was the only developer on ',
@@ -1002,6 +1008,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     period: 'Apr – Jun 2025',
+    logo: '180dc',
     title: 'Associate consultant, 180 Degrees Consulting',
     description: [
       'On client projects I built the engineering and data approach. I’d take an ambiguous problem and break it into workstreams we could measure, then model the options and test assumptions with data before presenting recommendations. The work supported a JPY 15M pipeline.',
@@ -1009,6 +1016,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     period: 'Feb – Aug 2025',
+    logo: 'shibaura',
     title: 'Research intern, DOLY Lab, Shibaura Institute of Technology',
     description: [
       'I worked on emotion-aware robots, using ROS2 on Linux. My part was the sensor processing and ML inference, where I cut latency from over 200 ms to under 50 ms. The code is under NDA, so I can talk about it but not share it.',
@@ -1017,20 +1025,24 @@ export const experience: ExperienceEntry[] = [
   // TODO(owner): add a line
   {
     period: 'Jul – Sep 2024',
+    logo: 'um',
     title: 'Data analyst, Universiti Malaya',
   },
   // TODO(owner): add a line
   {
     period: 'Apr – Jul 2024',
+    logo: 'edu360',
     title: 'Robotics tutor, EDU360 Academy',
   },
   // TODO(owner): add a line
   {
     period: 'Sep – Nov 2023',
+    logo: 'cempaka',
     title: 'Software engineer, Cempaka Schools',
   },
   {
     period: 'Jul – Aug 2023',
+    logo: 'sony',
     title: 'Intern, Sony',
     description: [
       'This was product and data analysis for Xperia. I went through product and user data, built structured comparisons and looked for patterns in large datasets. Then I turned the findings into recommendations and presented the technical results to a non-technical audience.',
@@ -1041,12 +1053,18 @@ export const experience: ExperienceEntry[] = [
 export const education: DatedEntry[] = [
   {
     period: '2025 – 2027',
+    logo: 'utokyo',
     title: 'Master’s, International Multidisciplinary Engineering, University of Tokyo',
-    description: 'GVLab, on a MEXT scholarship.',
+    // topuniversities.com, 2027 edition, published 18 June 2026
+    description:
+      'GVLab, on a MEXT scholarship. The university is 39th in the world in the QS World University Rankings 2027.',
   },
   {
     period: '2021 – 2025',
+    logo: 'um',
     title: 'Bachelor of Software Engineering (Honours), Universiti Malaya',
+    // um.edu.my news, June 2026
+    description: 'The university is 56th in the world in the QS World University Rankings 2027.',
   },
 ];
 
