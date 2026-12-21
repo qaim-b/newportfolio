@@ -8,13 +8,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        page: 'var(--page)', // the page itself: a soft grey, easier on the eyes than white
         navy: '#16233B', // name, headings, strong text
         ink: '#1D2738', // body text
-        muted: '#3D4757', // dates, captions, stacks
-        link: '#1C44AE', // links
-        rule: '#B3BBC5', // section dividers
-        slot: '#CBD1D8', // behind project photos
+        muted: '#465163', // dates, captions, stacks (8:1 on white)
+        link: '#2350C8', // links (6.9:1 on white)
+        rule: '#D9DFE8', // section dividers
+        slot: '#EEF2F8', // behind project photos
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'Arial', 'sans-serif'],

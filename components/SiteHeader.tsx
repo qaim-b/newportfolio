@@ -57,10 +57,10 @@ export default function SiteHeader() {
   }, [onHome]);
 
   return (
-    <header className="sticky top-0 z-20 -mx-[clamp(20px,4vw,40px)] border-b border-rule bg-page px-[clamp(20px,4vw,40px)]">
+    <header className="sticky top-0 z-20 -mx-[clamp(20px,4vw,40px)] border-b border-rule bg-white px-[clamp(20px,4vw,40px)]">
       <a
         href="#main"
-        className="sr-only bg-page px-3 py-2 focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10"
+        className="sr-only bg-white px-3 py-2 focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10"
       >
         Skip to content
       </a>

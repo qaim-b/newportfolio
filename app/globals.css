@@ -3,12 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --page: #D9DCDF;
-  }
-
   body {
-    @apply bg-page font-sans text-ink;
+    @apply bg-white font-sans text-ink;
     font-size: 17px;
     font-weight: 450; /* a little heavier than regular, so it reads easily */
     line-height: 1.65;
