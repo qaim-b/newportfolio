@@ -657,7 +657,7 @@ export const projects: Project[] = [
       poster: '/projects/tissot-prx/tissot-prx-poster.jpg',
       width: 1280,
       height: 720,
-      caption: 'The watch, every part of it, its heartbeat slowed down, and the back. Modelled from photos and public specifications, and not connected to Tissot.',
+      caption: 'The watch, every part of it, its heartbeat slowed down, the back, and two hands putting it on. Modelled from photos and public specifications, and not connected to Tissot.',
     },
     page: {
       slug: 'tissot-prx',
@@ -712,6 +712,7 @@ export const projects: Project[] = [
       learned: [
         'The older movement’s gears, used as they are, get the hands right but the beat wrong: 28,800 an hour instead of 21,600. Changing only the escape wheel, from 20 teeth to 15, fixes the beat and leaves the hands alone. The script now refuses to build the watch if the minute hand, the hour hand or the beat is off.',
         'Steel was the hardest part to make believable. It has no colour of its own and only shows what’s around it, so most of the work went into the lamps, the brushed lines and the thin polished edges.',
+        'The clasp looked right closed and right open, but halfway the bracelet became narrower than the wrist inside it. Shorter folding arms fixed that. It only showed once the whole movement was measured, not just the first and last picture.',
       ],
       skills: [
         'Modelling from photos and measurements, with Python in Blender',
@@ -721,7 +722,7 @@ export const projects: Project[] = [
       ],
       notDone: [
         'The shapes inside follow photos and public specifications, so small parts differ from the real ones. The hairspring doesn’t breathe yet in the 3D model, and the lever stays still.',
-        'Next comes a scene where two hands put the watch on, seen through the wearer’s own eyes.',
+        'Where the watch goes over the knuckles, the film cuts to the wrist. The 3D hand can’t fold its thumb flat enough to slip through like a real one.',
       ],
     },
   },
