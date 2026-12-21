@@ -46,7 +46,7 @@ export const profile: Profile = {
     [
       'I’m a Master’s student in engineering at the University of Tokyo, on a MEXT scholarship. I work in ',
       { text: 'GVLab', href: 'https://www.gvlab.jp/' },
-      ', led by Prof. Gentiane Venture, on software for robots that work with people. I’m also a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
+      ' on software for robots that work with people. I’m also a digital strategy consultant at JAPI, an analyst at Longevity Partners and a student consultant for Oki Electric.',
     ],
     [
       'I studied software engineering at Universiti Malaya, and grew up in Malaysia, Oman and Kazakhstan. I graduate in September 2027. From October I’m looking for robotics software roles in Tokyo or Malaysia, and internships before then, in teams that work in English.',
