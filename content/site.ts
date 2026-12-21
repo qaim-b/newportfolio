@@ -140,6 +140,7 @@ export const projects: Project[] = [
         'In the first full measurement, one run in flat A ended with the robot stuck between the coffee table and the sofa. It failed all ten room trips and still reported the flat as mapped. Flat A scored 20 out of 30. The gap is 55 cm wide and the robot is 34 cm, so it should have been easy.',
         'The first guesses at the cause were wrong. A finer map alone didn’t fix it, and neither did turning on the spot earlier. The real cause was three small errors adding up: 5 cm map cells, laser noise that makes furniture look up to 3 cm closer, and a path that cut the corner. Together they used up the 10 cm the robot has on each side, and then every move looked like a collision, even backing out.',
         'So a test came first: a script that drives the robot in and out of that gap over and over. Paths now keep to the middle of gaps, and the driving check uses 2.5 cm cells. The explorer can also back out the way it came, and when it can’t move it says “stuck” instead of “done”.',
+        'Later stress tests found another false “done”. Twice the robot stopped after ten seconds with one room mapped. It could see floor through a doorway, but the edges it could drive to were so short that it threw them away as noise. Now it follows short edges when a wider one shows behind them, and the next nine runs all mapped the flat.',
       ],
       skills: [
         'ROS 2 Jazzy: nodes in C++ and Python, launch files, actions, transforms',
@@ -187,6 +188,14 @@ export const projects: Project[] = [
             ],
           },
           {
+            // home-mapper docs/results/stress.md
+            heading: 'Making it harder',
+            text: [
+              'Then came 27 harder runs with the same settings. In a third flat it had never seen, the robot finished all three runs and all 30 trips. It also mapped the flat from every other starting room. It hit nothing in any of these runs.',
+              'Three runs failed. Two stopped far too early, which is fixed now. In the third, the wheel errors were four times as large: the robot lost its place, mapped half the flat and missed all five trips.',
+            ],
+          },
+          {
             heading: 'What in the video is recorded, and what is drawn',
             text: [
               'The robot’s path, its turning wheels, the red laser dots, the blue route and the map in the corner are all from one recorded run. The furniture and the robot’s looks are drawn afterwards. In the simulator the flat is plain boxes, and each table and wall in the video stands exactly where its box stood. Walls are cut low so you can see over them.',
@@ -203,9 +212,9 @@ export const projects: Project[] = [
       },
       notDone: [
         'It has never run on a real robot. Real floors have chair legs, cables, rugs and people, and none of those are in the simulation.',
-        'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. Tests with a closed door, a third flat and worse wheels come next.',
+        'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. It also says it when it has lost its place.',
         'The robot doesn’t recognise rooms. Each room is a point given by hand, and the robot finds its own way there.',
-        'The settings were tuned in the same two flats they were measured in. A third flat would be a fairer test.',
+        'The fix for stopping too early made the robot bolder. In one of the nine runs since, it squeezed behind the kitchen table and touched it. The results table is from before that fix.',
       ],
     },
   },
