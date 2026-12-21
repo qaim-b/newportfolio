@@ -153,6 +153,16 @@ export interface ProjectPage {
    * `image`. For projects without a clip.
    */
   images?: Figure[];
+  /** A 3D model the reader can turn and take apart, shown before the lessons. */
+  viewer?: {
+    heading: string;
+    intro: string;
+    /** The .glb model and the .json that says how its parts move. */
+    glb: string;
+    info: string;
+    /** A still, shown until the reader opens the model. */
+    poster: ProjectImage;
+  };
   /** Results against the targets set at the start. */
   targets?: {
     /** For projects without targets, e.g. "Results". */

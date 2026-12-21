@@ -7,6 +7,7 @@ import ProjectLinks from '@/components/ProjectLinks';
 import ProjectTable from '@/components/ProjectTable';
 import ProjectVideo from '@/components/ProjectVideo';
 import Section from '@/components/Section';
+import WatchViewer from '@/components/WatchViewer';
 import { site } from '@/content/site';
 import type { ProjectStep } from '@/content/types';
 import { factLine, findProject, projectPath, projectsWithPages } from '@/lib/projects';
@@ -166,6 +167,20 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <div className="flex flex-col gap-5">
             <p className="max-w-measure">{page.targets.intro}</p>
             <ProjectTable table={page.targets.table} />
+          </div>
+        </Section>
+      ) : null}
+
+      {page.viewer ? (
+        <Section id="viewer" title={page.viewer.heading}>
+          <div className="flex flex-col gap-5">
+            <p className="max-w-measure">{page.viewer.intro}</p>
+            <WatchViewer
+              glb={page.viewer.glb}
+              info={page.viewer.info}
+              poster={page.viewer.poster}
+              title={project.name}
+            />
           </div>
         </Section>
       ) : null}

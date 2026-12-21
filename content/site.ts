@@ -570,6 +570,91 @@ export const projects: Project[] = [
   // Every number in this entry comes from the Yomu repo, which is private, so there's no
   // code link. The file each number is from is named next to it, from that repo's root.
   {
+    name: 'Tissot PRX, inside and out',
+    title: 'A Tissot PRX in 3D that you can turn over and take apart',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'The Tissot PRX Powermatic 80 costs ¥118,800 in Japan (21 December 2026), about right for a first good watch. This is a 3D model of it with a movement inside: the wheels turn at the speeds their teeth give, the balance swings six times a second, and the hands show your own time. Turn it over, take it apart or see it on a wrist.',
+    role: 'Solo project.',
+    stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
+    links: [],
+    video: {
+      webm: '/projects/tissot-prx/tissot-prx.webm',
+      mp4: '/projects/tissot-prx/tissot-prx.mp4',
+      poster: '/projects/tissot-prx/tissot-prx-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption:
+        'A computer-made film of the model: the watch, then the watch taken apart. Modelled from photos and public specifications, and not connected to Tissot.',
+    },
+    page: {
+      slug: 'tissot-prx',
+      viewer: {
+        heading: 'Turn it, open it, see it on a wrist',
+        intro:
+          'This is the same model as in the film, lighter so it loads quickly. It’s a 5 MB download, and it only starts when you press the button.',
+        glb: '/projects/tissot-prx/tissot-prx.glb',
+        info: '/projects/tissot-prx/tissot-prx.json',
+        poster: {
+          src: '/projects/tissot-prx/on-a-wrist.jpg',
+          width: 1440,
+          height: 810,
+          alt: 'The 3D watch on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
+        },
+      },
+      details: {
+        heading: 'How the watch keeps time',
+        steps: [
+          {
+            heading: 'A spring that unwinds slowly',
+            text: [
+              'All the power comes from a long coiled spring in a flat drum, the barrel. As the spring uncoils, the barrel turns once in almost six hours. Four wheels follow, each one faster than the one before, until the last turns once every five seconds.',
+              'How fast each wheel turns depends only on the teeth. Tissot doesn’t publish the counts for this movement, so the model uses those of the ETA 2824-2, the older movement it was developed from, and a 15-tooth escape wheel. Together they give exactly 21,600 beats an hour, the figure Tissot’s movement is known for.',
+            ],
+            table: {
+              head: ['Wheel in the model', 'Teeth', 'One full turn'],
+              rows: [
+                ['Barrel', '101', '5 h 52 min'],
+                ['Second wheel', '77', '59 min 14 s'],
+                ['Third wheel', '90', '10 min'],
+                ['Fourth wheel, which carries the seconds hand', '108', '1 min'],
+                ['Escape wheel', '15', '5 s'],
+              ],
+            },
+          },
+          {
+            heading: 'Six beats a second',
+            text: [
+              'Left alone, the spring would run down in moments. The balance stops that. It’s a small wheel on a hairspring that swings back and forth, always taking the same time. On each swing it knocks a small lever, and the lever lets the escape wheel move on by half a tooth.',
+              'That happens six times a second, so the seconds hand takes six small steps a second and looks almost smooth. It’s also the ticking you hear.',
+            ],
+          },
+          {
+            heading: 'Winding itself',
+            text: [
+              'The half-circle weight on the back is the rotor. It swings when your arm moves, and small wheels under it turn that into winding for the spring. Fully wound, the real watch runs for 80 hours, so it’s still going on Monday if you take it off on Friday evening.',
+            ],
+          },
+        ],
+      },
+      learned: [
+        'The older movement’s gears, used as they are, get the hands right but the beat wrong: 28,800 an hour instead of 21,600. Changing only the escape wheel, from 20 teeth to 15, fixes the beat and leaves the hands alone. The script now refuses to build the watch if the minute hand, the hour hand or the beat is off.',
+        'Steel was the hardest part to make believable. It has no colour of its own and only shows what’s around it, so most of the work went into the lamps, the brushed lines and the thin polished edges.',
+      ],
+      skills: [
+        'Modelling from photos and measurements, with Python in Blender',
+        'Gear trains: tooth counts, speeds and meshing',
+        'Lighting and rendering metal, glass and a patterned dial',
+        'A 3D page with Three.js: 538,000 faces in a 5 MB file, with touch, mouse and keyboard control',
+      ],
+      notDone: [
+        'The shapes inside follow photos and public specifications, so small parts differ from the real ones. The hairspring doesn’t breathe yet in the 3D model, and the lever stays still.',
+        'Next comes a scene where two hands put the watch on, seen through the wearer’s own eyes.',
+      ],
+    },
+  },
+  {
     name: 'Yomu',
     title: 'Yomu: Japanese letters from city hall, explained in plain English',
     status: 'shipped',
@@ -881,11 +966,11 @@ export const projects: Project[] = [
   },
   // Building now, under "Next": planned, not started.
   {
-    name: 'Five watches, inside and out',
+    name: 'More watches, inside and out',
     status: 'planned',
     tier: 'featured',
     summary:
-      'Five real watches, from a first-salary one to one for the top of a career, modelled in 3D with their movements inside. You’d take each one apart, turn it around and try it on your wrist, and see how it keeps time.',
+      'The Tissot is the first of five watches, one for each step of a career in consulting or finance. The other four are chosen, and each would get its own movement to take apart.',
     links: [],
   },
   {

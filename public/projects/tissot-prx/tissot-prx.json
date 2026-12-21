@@ -1,0 +1,54 @@
+{
+ "strap": "bracelet",
+ "apart": {
+  "crystal": -72,
+  "bezel": -62,
+  "second hand": -54,
+  "minute hand": -49,
+  "hour hand": -44,
+  "dial": -36,
+  "date": -30,
+  "hour": -24,
+  "minute": -20,
+  "plate": 6,
+  "cannon": 14,
+  "barrel": 14,
+  "second": 18,
+  "third": 22,
+  "fourth": 26,
+  "escape": 18,
+  "lever": 23,
+  "lever bridge": 28,
+  "train bridge": 35,
+  "balance": 36,
+  "balance cock": 43,
+  "crown wheel": 41,
+  "ratchet": 43,
+  "winding wheel 1": 48,
+  "winding wheel 2": 48,
+  "winding wheel 3": 48,
+  "winding bridge": 54,
+  "rotor": 62,
+  "case back": 76
+ },
+ "turns": {
+  "fourth": 6.0,
+  "escape": -72.0,
+  "third": -0.6,
+  "cannon": 0.1,
+  "second": 0.101299,
+  "barrel": -0.01705,
+  "minute": -0.033333,
+  "hour": 0.008333
+ },
+ "swing": {
+  "node": "balance",
+  "degrees": 270,
+  "beatsPerSecond": 6
+ },
+ "clock": {
+  "hour": "hour hand",
+  "minute": "minute hand",
+  "second": "second hand"
+ }
+}
