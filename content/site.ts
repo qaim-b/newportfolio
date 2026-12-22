@@ -127,11 +127,11 @@ export const projects: Project[] = [
           head: ['Measured over all runs', 'Flat A', 'Flat B'],
           rows: [
             ['Runs that finished mapping', '3 of 3', '3 of 3'],
-            ['Floor mapped, average (lowest run)', '88.7% (88.6%)', '90.2% (89.9%)'],
-            ['Time to map the flat, average (longest run)', '178 s (228 s)', '152 s (156 s)'],
-            ['Distance from a mapped wall cell to the real wall, average', '1.0 cm', '1.3 cm'],
+            ['Floor mapped, average (lowest run)', '86.8% (85.7%)', '90.5% (90.1%)'],
+            ['Time to map the flat, average (longest run)', '124 s (144 s)', '140 s (162 s)'],
+            ['Distance from a mapped wall cell to the real wall, average', '1.5 cm', '1.3 cm'],
             ['Room trips that arrived', '30 of 30', '30 of 30'],
-            ['Path driven against the shortest possible, median', '1.02 times', '1.01 times'],
+            ['Path driven against the shortest possible, median', '1.02 times', '1.00 times'],
             ['Contacts with walls or furniture', '0', '0'],
           ],
         },
@@ -141,6 +141,7 @@ export const projects: Project[] = [
         'The first guesses at the cause were wrong. A finer map alone didn’t fix it, and neither did turning on the spot earlier. The real cause was three small errors adding up: 5 cm map cells, laser noise that makes furniture look up to 3 cm closer, and a path that cut the corner. Together they used up the 10 cm the robot has on each side, and then every move looked like a collision, even backing out.',
         'So a test came first: a script that drives the robot in and out of that gap over and over. Paths now keep to the middle of gaps, and the driving check uses 2.5 cm cells. The explorer can also back out the way it came, and when it can’t move it says “stuck” instead of “done”.',
         'Later stress tests found another false “done”. Twice the robot stopped after ten seconds with one room mapped. It could see floor through a doorway, but the edges it could drive to were so short that it threw them away as noise. Now it follows short edges when a wider one shows behind them, and the next nine runs all mapped the flat.',
+        'One of those nine touched the kitchen table. The new rule looked guilty, but a replay of the recording showed the normal rule had picked that spot while the far side of the table was still unknown. Now each goal is checked again as the map grows, and dropped if the walls seen since leave too little room.',
       ],
       skills: [
         'ROS 2 Jazzy: nodes in C++ and Python, launch files, actions, transforms',
@@ -168,7 +169,7 @@ export const projects: Project[] = [
               src: '/projects/home-mapper/coverage.webp',
               width: 1500,
               height: 510,
-              alt: 'Two line charts, flat A and flat B, with three runs each. Every line climbs quickly to about 85% of the floor and then flattens at about 89% in flat A and 90% in flat B. Runs in flat A end after 153, 153 and 228 seconds, and in flat B after about 150.',
+              alt: 'Two line charts, flat A and flat B, with three runs each. Every line climbs to about 80% of the floor in the first 100 seconds and then flattens at about 87% in flat A and 90% in flat B. Runs in flat A end after 104, 124 and 144 seconds, and in flat B after 115, 142 and 162.',
               caption: 'How much of the floor was on the map over time, one line per run.',
             },
             after: [
@@ -191,8 +192,8 @@ export const projects: Project[] = [
             // home-mapper docs/results/stress.md
             heading: 'Making it harder',
             text: [
-              'Then came 27 harder runs with the same settings. In a third flat it had never seen, the robot finished all three runs and all 30 trips. It also mapped the flat from every other starting room. It hit nothing in any of these runs.',
-              'Three runs failed. Two stopped far too early, which is fixed now. In the third, the wheel errors were four times as large: the robot lost its place, mapped half the flat and missed all five trips.',
+              'Then came 27 harder runs with the same settings: a third flat it had never seen, closed and half-open doors, other starting rooms, and wheel errors up to four times as large.',
+              'In the first round three runs failed. Two stopped far too early, and in one the robot lost its place. After two fixes, a second round finished all 27 runs, every room trip arrived, and the robot touched nothing.',
             ],
           },
           {
@@ -214,7 +215,7 @@ export const projects: Project[] = [
         'It has never run on a real robot. Real floors have chair legs, cables, rugs and people, and none of those are in the simulation.',
         'The robot says “done” without mentioning places it saw but couldn’t enter, like the floor beside the bed. It also says it when it has lost its place.',
         'The robot doesn’t recognise rooms. Each room is a point given by hand, and the robot finds its own way there.',
-        'The fix for stopping too early made the robot bolder. In one of the nine runs since, it squeezed behind the kitchen table and touched it. The results table is from before that fix.',
+        'With wheel errors four times as large, one early run lost its place. Nothing was changed for that, so it could happen again.',
       ],
     },
   },
