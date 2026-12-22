@@ -127,15 +127,16 @@ export const projects: Project[] = [
           head: ['Test', 'Target', 'Result'],
           rows: [
             // docs of the runs: .ex/games_a (first round), .ex/d3.txt, .ex/stops_61.txt and stops_62.txt
-            // docs/results/d4_next_40.txt, d4_last_20.txt, d2_hand.txt
+            // docs/results/d4_next_40.txt, d4_last_20.txt, d2_hand.txt; d6_wrong_cards.txt (13 caught in 9 games)
             ['Whole games without a mistake, first round', '20 of 20', '19 of 20'],
             ['Whole games without a mistake, after the changes', 'All', '60 of 60'],
+            ['Wrong cards caught, in 9 games where the person sometimes plays one', 'All', '13 of 13'],
             ['Cards handled one by one, from full to nearly empty decks', '99%', '206 of 206'],
             ['Cards read correctly, two cameras', '99%, none wrong', '2,158 of 2,160, none wrong'],
             ['Stops when a hand comes close', 'Within 0.5 s', '0.38 s at most'],
             ['Stops when someone presses STOP', 'Within 0.2 s', '0.16 s'],
           ],
-          caption: 'The one failed game, in the first round, ended when the camera couldn’t tell a 9 from a 6. In the two readings it missed, the robot said it wasn’t sure instead of guessing.',
+          caption: 'The one failed game, in the first round, ended when the camera couldn’t tell a 9 from a 6. In the two readings it missed, the robot said it wasn’t sure instead of guessing. One wrong-card game failed at first because the test’s simulated person said it had played before its card was down. After that fix all nine passed.',
         },
       },
       learned: [
@@ -169,6 +170,24 @@ export const projects: Project[] = [
           {
             heading: 'Playing against a person',
             text: ['The person in the test is a program that looks only at its own cards, plays by the rules and now and then hesitates. While a hand is over the middle of the table, the arm slows to a stop, and carries on when the hand is gone.'],
+          },
+          {
+            // card-table-robot docs/uno-rules.md
+            heading: 'The rules it plays by',
+            text: [
+              'Each player starts with seven cards. On your turn you put down a card that matches the colour or the number of the top card, or a Wild. If nothing fits, you draw one, and you may play it if it fits. The first to run out of cards wins.',
+              'Skip and Reverse make the other player miss a turn. Draw Two and Wild Draw Four also make them take two or four cards. With a Wild you choose the next colour.',
+              'Two small changes for the table: the person shuffles when the deck runs out, and a Wild Draw Four turned up as the first card stays under the next one, because the arm can only take cards off the top of the deck.',
+            ],
+          },
+          {
+            heading: 'When a card doesn’t fit',
+            text: ['The robot reads every card the person puts down. If it doesn’t fit, the robot’s screen says so. The person takes it back, the robot deals them one more card, and the turn ends.'],
+          },
+          {
+            // card-table-robot src/games/uno.cpp chooseAction: +50 colour, +30 action, +rank, +5 per card of that colour; Wilds 20/10
+            heading: 'How it chooses a card',
+            text: ['It gives each card that fits a score and plays the highest. Keeping the colour counts most, then Skip, Reverse and Draw Two, then high numbers, and a little for every card it holds in that colour. Wild cards score lowest, so they wait until nothing else fits, and then it names the colour it holds most of. In the video you can see its cards and its reason for each move. The person at the table can’t.'],
           },
         ],
       },
@@ -273,7 +292,10 @@ export const projects: Project[] = [
     summary: 'Put this small robot down in a flat it has never seen and it works out the floor plan by itself. Then you name a room and it drives there. In simulation it made all 60 of its test trips without bumping into anything.',
     role: 'Solo project.',
     stack: 'ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox and Nav2, C++ and Python, Docker; the pictures in Blender, the robot viewer in Three.js',
-    links: [{ label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' }],
+    links: [
+      { label: 'Turn the robot in 3D', href: '/projects/home-mapper/robot/index.html' },
+      { label: 'Code', href: 'https://github.com/qaim-b/home-mapper' },
+    ],
     video: {
       webm: '/projects/home-mapper/home-mapper.webm',
       mp4: '/projects/home-mapper/home-mapper.mp4',
@@ -392,7 +414,11 @@ export const projects: Project[] = [
     summary: 'A simulated robot arm takes eight groceries off a kitchen counter and finds each one a place on the shelf, staying within 2 mm of its planned path. The planning and control are written from scratch in C++, with no robotics library doing the hard parts. There’s also a phone page: tap an item and the arm fetches it, tap STOP and it stops.',
     role: 'Solo project.',
     stack: 'C++20 on Linux, Eigen, MuJoCo, Docker; for the server, ZeroMQ and msgpack; the viewer in TypeScript and Three.js, fed live over WebSocket',
-    links: [{ label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' }],
+    links: [
+      { label: 'Open the live 3D viewer', href: 'https://arm-motion-control.vercel.app' },
+      { label: 'Code', href: 'https://github.com/qaim-b/arm-motion-control' },
+      { label: 'Server code', href: 'https://github.com/qaim-b/robot-control-server' },
+    ],
     video: {
       webm: '/projects/arm/arm-motion-control.webm',
       mp4: '/projects/arm/arm-motion-control.mp4',
@@ -557,9 +583,9 @@ export const projects: Project[] = [
         ],
       },
       extensions: [
-        // Every number in this section comes from the robot-control-server repo, which is
-        // private, so there's no code link. The file each number is from is named next to it,
-        // as a path from that repo's root.
+        // Every number in this section comes from the robot-control-server repo (public, linked
+        // from the project's links). The file each number is from is named next to it, as a path
+        // from that repo's root.
         {
           id: 'robot-server',
           heading: 'Running it as a robot server',
