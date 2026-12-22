@@ -589,7 +589,7 @@ export const projects: Project[] = [
       width: 1280,
       height: 720,
       caption:
-        'One recorded game. The robot and the cards it handles move exactly as they did in the simulation; the room and the person are drawn on top. The card faces are our own drawing. UNO is a trademark of Mattel, which has no part in this.',
+        'Playing a game of UNO, in simulation.',
     },
     page: {
       slug: 'card-table-robot',
