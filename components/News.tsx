@@ -1,12 +1,13 @@
 import { news } from '@/content/site';
 import DatedList from './DatedList';
 import Rich from './Rich';
-import Section from './Section';
+import Subsection from './Subsection';
 
+/** Part of Projects: dated news, newest first. */
 export default function News() {
   if (news.length === 0) return null;
   return (
-    <Section id="news" title="News">
+    <Subsection id="news" title="News">
       <DatedList
         column="narrow"
         spacing="tight"
@@ -20,6 +21,6 @@ export default function News() {
           ),
         }))}
       />
-    </Section>
+    </Subsection>
   );
 }

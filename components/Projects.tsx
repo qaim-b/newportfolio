@@ -2,15 +2,19 @@ import Image from 'next/image';
 import { projects } from '@/content/site';
 import type { Project, ProjectVideo as Video } from '@/content/types';
 import { entryLinks, factLine, hasPage, projectPath } from '@/lib/projects';
+import BuildingNow from './BuildingNow';
+import News from './News';
 import ProjectLinks from './ProjectLinks';
 import ProjectVideo from './ProjectVideo';
 import Section from './Section';
+import Subsection from './Subsection';
 
-/** The title links to the project's page when there is one. */
-function ProjectTitle({ project }: { project: Project }) {
+/** The title, after its number in the list, links to the project's page when there is one. */
+function ProjectTitle({ project, n }: { project: Project; n: number }) {
   const title = project.title ?? project.name;
   return (
     <h3 className="font-display text-[22px] font-bold leading-[1.35] text-navy">
+      <span className="tabular-nums">{n}.</span>{' '}
       {hasPage(project) ? (
         <a href={projectPath(project)} className="text-navy no-underline hover:underline">
           {title}
@@ -37,11 +41,11 @@ function ProjectDetails({ project }: { project: Project }) {
 }
 
 /** A project with a demo clip: its title, the clip across the page, then the text. */
-function VideoProject({ project, video }: { project: Project; video: Video }) {
+function VideoProject({ project, video, n }: { project: Project; video: Video; n: number }) {
   return (
     <article className="flex flex-col gap-4">
       <div className="max-w-measure">
-        <ProjectTitle project={project} />
+        <ProjectTitle project={project} n={n} />
       </div>
       <ProjectVideo video={video} />
       <div className="flex min-w-0 max-w-measure flex-col gap-2 pt-1">
@@ -51,12 +55,12 @@ function VideoProject({ project, video }: { project: Project; video: Video }) {
   );
 }
 
-function FeaturedProject({ project }: { project: Project }) {
-  if (project.video) return <VideoProject project={project} video={project.video} />;
+function FeaturedProject({ project, n }: { project: Project; n: number }) {
+  if (project.video) return <VideoProject project={project} video={project.video} n={n} />;
   return (
     <article className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
       <div className="flex min-w-0 max-w-measure flex-[1_1_420px] flex-col gap-2">
-        <ProjectTitle project={project} />
+        <ProjectTitle project={project} n={n} />
         <ProjectDetails project={project} />
       </div>
       {/* The photo fills its frame, cropped a little above the middle. */}
@@ -97,17 +101,18 @@ export default function Projects() {
   return (
     <Section id="projects" title="Projects">
       <div className="flex flex-col gap-11">
-        {featured.map((project) => (
-          <FeaturedProject key={project.name} project={project} />
+        {featured.map((project, i) => (
+          <FeaturedProject key={project.name} project={project} n={i + 1} />
         ))}
+        <BuildingNow />
         {smaller.length > 0 ? (
-          <div className="flex max-w-measure flex-col gap-3.5">
-            <h3 className="text-[17px] font-semibold leading-[1.4] text-navy">Smaller projects</h3>
+          <Subsection id="smaller-projects" title="Smaller projects">
             {smaller.map((project) => (
               <SmallerProject key={project.name} project={project} />
             ))}
-          </div>
+          </Subsection>
         ) : null}
+        <News />
       </div>
     </Section>
   );
