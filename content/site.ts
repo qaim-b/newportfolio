@@ -1244,7 +1244,7 @@ export const education: DatedEntry[] = [
   {
     period: '2025 – 2027',
     logo: 'utokyo',
-    title: 'Master’s, International Multidisciplinary Engineering, University of Tokyo',
+    title: 'Master’s, Mechanical Engineering, University of Tokyo',
     // topuniversities.com, 2027 edition, published 18 June 2026
     description:
       'GVLab, on a MEXT scholarship. The university is 39th in the world in the QS World University Rankings 2027.',
