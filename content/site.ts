@@ -1247,14 +1247,14 @@ export const education: DatedEntry[] = [
     title: 'Master’s, Mechanical Engineering, University of Tokyo',
     // topuniversities.com, 2027 edition, published 18 June 2026
     description:
-      'GVLab, on a MEXT scholarship. The university is number 1 in Japan and 39th in the world in the QS World University Rankings 2027.',
+      'GVLab, MEXT scholar. University ranked no. 1 in Japan, 39th in the world (QS 2027).',
   },
   {
     period: '2021 – 2025',
     logo: 'um',
     title: 'Bachelor of Software Engineering (Honours), Universiti Malaya',
     // um.edu.my news, June 2026
-    description: 'The university is number 1 in Malaysia and 56th in the world in the QS World University Rankings 2027.',
+    description: 'University ranked no. 1 in Malaysia, 56th in the world (QS 2027).',
   },
 ];
 
