@@ -1129,7 +1129,7 @@ export const projects: Project[] = [
     title: 'Listen Popup: live call captions that never leave your computer',
     status: 'in-progress',
     tier: 'featured',
-    summary: 'Live captions for both sides of a call, without your conversation leaving your computer. No account and no cloud. It’s out for Windows and Mac, and better accuracy and meeting notes come next.',
+    summary: 'Live captions for both sides of a call, without your conversation leaving your computer. No account and no cloud. It’s out for Windows and Mac, and meeting notes come next.',
     stack: 'JavaScript, whisper.cpp, desktop installers for Windows and macOS',
     links: [
       { label: 'Code', href: 'https://github.com/qaim-b/listen-popup' },
@@ -1150,6 +1150,7 @@ export const projects: Project[] = [
         heading: 'What it does',
         list: [
           'Shows both sides of the call as chat bubbles, word by word.',
+          'Puts the time on each turn, and takes a list of the names to expect.',
           'One key copies the conversation as Them and Me lines.',
           'Checks the speech model against a fixed checksum when it downloads.',
           'Released for Windows 10/11 and Apple-silicon Macs.',
