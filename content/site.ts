@@ -93,8 +93,8 @@ export const news: NewsItem[] = [
  * Building now, and planned ones under "Next" there. Projects with a `page`
  * get their own page at /projects/<slug>. The MIT guide asks for three or four
  * main projects; more are featured for now. The owner's order (numbered on the
- * home page): card table robot, Tissot PRX, home-mapping robot, arm, Yomu, then
- * the rest, with Listen Popup last under Building now. Building now and News are
+ * home page): card table robot, Tissot PRX, home-mapping robot, arm, Yomu, Nikaime,
+ * then the rest, with Listen Popup last under Building now. Building now and News are
  * parts of the Projects section. The kitchen helper is a section of the arm
  * project's page, not a project of its own.
  */
@@ -891,6 +891,117 @@ export const projects: Project[] = [
     },
   },
   {
+    // The repository is private and the test copy is behind a login, so there are no links yet.
+    // When it opens: add the address here and rewrite the last sentence of `summary` and `notDone`.
+    // Facts: README.md, docs/ and evidence/ in the nikaime repository.
+    name: 'Nikaime',
+    title: 'Nikaime: second-hand Japan, searched in English',
+    status: 'shipped',
+    tier: 'featured',
+    video: {
+      webm: '/projects/nikaime/nikaime.webm',
+      mp4: '/projects/nikaime/nikaime.mp4',
+      poster: '/projects/nikaime/nikaime-poster.jpg',
+      width: 1600,
+      height: 900,
+      caption: 'A search in English, then two phones looking at the same armchair. When one person reserves it, the other phone changes by itself. The items are demo ones.',
+    },
+    summary: 'Second-hand things in Japan are cheap and well kept, if you can read the listings. On Nikaime you search in English and reserve things straight from their owners. When 200 people reserve the same chair at the same moment, exactly one of them gets it. It isn’t open to the public yet.',
+    role: 'Solo project.',
+    stack: 'Go, PostgreSQL, React, TypeScript',
+    links: [],
+    page: {
+      slug: 'nikaime',
+      targets: {
+        heading: 'Results',
+        intro: 'Each of these is a test that can be run again. They ran on one laptop, against the real program and a real PostgreSQL.',
+        table: {
+          head: ['Test', 'Goal', 'Result'],
+          rows: [
+            // server/tests/races/races_test.go, TestOneWinner: 200 people, 50 rounds, with 4 and with 20 connections.
+            ['200 people reserve the same thing at once, 50 times', 'One winner each time', 'One winner, all 50 times'],
+            // evidence/M-09-planted-mistakes: held_without_one_guard.
+            ['The same, with one of the three guards taken out', 'Still one winner', 'One winner, whichever guard is missing'],
+            // evidence/M-02-same-words/result.json.
+            ['500 people search the same word at once', 'One call to the shop', 'One call, in all 10 runs'],
+            // evidence/M-09-planted-mistakes/result.json.
+            ['14 mistakes put into the code on purpose', 'The tests notice each one', '14 of 14'],
+            // evidence/M-07-attacks/result.json: 4 noticed, 2 refused, 2 missed.
+            ['8 attacks on a running copy', 'Refused, or an alert goes out', '6 of 8. Two slow ones went unnoticed'],
+          ],
+        },
+      },
+      learned: [
+        // docs/architecture.md, "What happens to a request", step 5; evidence/trial/hosting/README.md, check 12.
+        'A program in the cloud can be frozen the moment it has answered. The server used to answer first and save its own counts afterwards. On the laptop that worked. On the first test site every one of those saves failed, because the host stops the program once the answer is out. The saving now happens before the answer.',
+        // evidence/M-09-planted-mistakes/how.md.
+        'A test that has never failed proves little. So a second set of checks breaks the code on purpose, one mistake at a time, and expects the right test to fail. With all three guards against double booking removed, more than one person did get the same thing, and the test said so.',
+        // server/internal/words: bike, trainers, stove.
+        'English words change their meaning in Japanese. “Bike” spelled in Japanese letters is バイク, a motorcycle. “Trainers” turns into a sweatshirt and “stove” into a room heater. The word list has to know what people mean when they are shopping.',
+      ],
+      skills: [
+        'Go and PostgreSQL: plain SQL, transactions, locks and rules that the database enforces itself',
+        'Race conditions, tested with hundreds of people at the same moment',
+        'React and TypeScript, designed for phones first, with API types generated from an OpenAPI file',
+        'Sign-in with passkeys instead of passwords',
+        'Security: an access test for every API call, encrypted contacts, limits and alerts',
+        'Browser tests with Playwright and axe, and CI on GitHub Actions',
+        'Hosting on Vercel with a Neon database, within the free plans',
+      ],
+      goal: [
+        'Anyone who moves to Japan needs a desk, a rice cooker and a bike, and has to get rid of them again when they leave. But type “desk” into a Japanese shop and little comes up, because sellers write デスク. Nikaime turns English words into the ones sellers use. The name means “the second time” (二回目).',
+        'It replaces an earlier, much smaller marketplace of mine. This one had to hold up like a real product: safe with people’s contact details, honest when something is down, and cheap enough for one person to run on free plans.',
+      ],
+      details: {
+        heading: 'How it works',
+        steps: [
+          {
+            heading: 'One thing for one person',
+            text: [
+              // docs/architecture.md, "Reservations".
+              'Two people must never travel for the same chair. The rule lives in the database, not only in the program. A unique index allows one open reservation for each thing, and a second check runs at every commit and undoes anything that leaves a listing and its reservation in disagreement. The program also locks the listing first, so people who arrive together wait their turn.',
+              'If the answer gets lost on a bad connection, the browser asks again with the same random key, and nothing is reserved twice.',
+            ],
+            figure: {
+              src: '/projects/nikaime/nikaime-phones.webp',
+              width: 1600,
+              height: 1160,
+              alt: 'Three phone screens: the home page with a search field and category tiles, a search for “bike” that says it searched in Japanese for 自転車, and a ukulele with its price, condition and a red button to reserve it.',
+              caption: 'The home page, a search and one item on a phone. The items are demo ones, with photos from public collections.',
+            },
+          },
+          {
+            heading: 'Searching without knowing Japanese',
+            text: [
+              'The site shows which Japanese words it searched for, and you can change them. Under each item it puts the English words it is sure of, such as “sofa, white, cover”, above the original title. It doesn’t translate whole titles, because a wrong translation is worse than none.',
+              // docs/architecture.md, "Shop search".
+              'Shop items are asked for at the moment you search and never stored. The shop allows 30 calls a minute for the whole site, so equal searches at the same moment become one call, and the rest wait in line.',
+            ],
+          },
+          {
+            heading: 'Seeing what others do',
+            text: [
+              // docs/architecture.md, "Live updates".
+              'Every open page asks every five seconds what has changed. An open connection for each visitor would be faster, but it would use up the free plan in about 180 hours a month. When nobody touches the page for a while, it asks less often and then stops.',
+            ],
+          },
+          {
+            heading: 'Keeping people safe',
+            text: [
+              // docs/security.md: contacts, sign-in, access matrix of 40 operations and nine kinds of caller.
+              'There are no passwords to steal. You sign in with your phone’s fingerprint or face, and contact details are encrypted and shown only to the other person once a reservation is accepted. One test makes each of the 40 API calls as nine kinds of people, such as the buyer, a stranger or a suspended account, and checks what each of them may see.',
+            ],
+          },
+        ],
+      },
+      notDone: [
+        // README.md, "What is missing".
+        'Nikaime isn’t open yet. A test copy runs behind a login with demo listings, and nobody outside has used it. The search in real shops is written but has only met a pretend shop so far, because it needs an ID from the shop first.',
+        'No Japanese reader has checked the word list, and nobody has tried the site on a real iPhone or Android phone. It sends no messages either: to see whether a seller said yes, you have to open the site.',
+      ],
+    },
+  },
+  {
     name: 'Pepper teleoperation',
     title: 'Driving Pepper’s arm from a game controller at GVLab',
     status: 'shipped',
@@ -992,13 +1103,6 @@ export const projects: Project[] = [
     tier: 'smaller',
     summary: 'A PyTorch model that tells eight emotions apart from the sound of a voice, with 84% test accuracy on a public dataset.',
     links: [{ label: 'Code', href: 'https://github.com/qaim-b/SpeechEmo_Recognition_System' }],
-  },
-  {
-    name: 'Mini Mercari',
-    status: 'shipped',
-    tier: 'smaller',
-    summary: 'A small marketplace that suggests a price for what you’re selling, planned like a real product with a PRD, a sprint plan and a risk register.',
-    links: [{ label: 'demo', href: 'https://mini-mercari.vercel.app' }],
   },
   {
     name: 'Green Pulse',
