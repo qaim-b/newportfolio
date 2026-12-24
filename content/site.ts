@@ -998,10 +998,7 @@ export const projects: Project[] = [
     status: 'shipped',
     tier: 'smaller',
     summary: 'A small marketplace that suggests a price for what you’re selling, planned like a real product with a PRD, a sprint plan and a risk register.',
-    links: [
-      { label: 'Code', href: 'https://github.com/qaim-b/mini-mercari' },
-      { label: 'demo', href: 'https://mini-mercari.vercel.app' },
-    ],
+    links: [{ label: 'demo', href: 'https://mini-mercari.vercel.app' }],
   },
   {
     name: 'Green Pulse',
