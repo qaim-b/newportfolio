@@ -13,6 +13,17 @@ export function projectsWithPages(): ProjectWithPage[] {
   return projects.filter(hasPage);
 }
 
+/** The entries readers see in lists: those that belong to a gathering page stay behind it. */
+export function isListed(project: Project): boolean {
+  return project.partOf === undefined;
+}
+
+/** For a project that belongs to a gathering page: that page, and everything on it in order. */
+export function gathering(project: Project) {
+  const page = project.partOf ? findProject(project.partOf) : undefined;
+  return page ? { page, items: projectsWithPages().filter((p) => p.partOf === project.partOf) } : undefined;
+}
+
 export function findProject(slug: string): ProjectWithPage | undefined {
   return projectsWithPages().find((p) => p.page.slug === slug);
 }

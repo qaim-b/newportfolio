@@ -8,7 +8,7 @@ import type {
   Site,
   SkillArea,
 } from './types';
-import { gmtTour, speedmasterTour } from './watchTours';
+import { gmtTour, prxTour, speedmasterTour } from './watchTours';
 
 /*
  * Everything the page says lives in this file.
@@ -94,8 +94,8 @@ export const news: NewsItem[] = [
  * Building now, and planned ones under "Next" there. Projects with a `page`
  * get their own page at /projects/<slug>. The MIT guide asks for three or four
  * main projects; more are featured for now. The owner's order (numbered on the
- * home page): card table robot, Tissot PRX, home-mapping robot, arm, Yomu, Nikaime,
- * then the rest, with Listen Popup last under Building now. Building now and News are
+ * home page): card table robot, the three watches as one entry, home-mapping robot, arm,
+ * Yomu, Nikaime, then the rest, with Listen Popup last under Building now. Building now and News are
  * parts of the Projects section. The kitchen helper is a section of the arm
  * project's page, not a project of its own.
  */
@@ -199,8 +199,169 @@ export const projects: Project[] = [
       ],
     },
   },
+  // The three watches are one entry. Each has its own page behind it (`partOf`).
+  // Facts: docs/facts.md in the watches repository. List prices in Japan, December 2026:
+  // Tissot 118,800, Omega 1,342,000 (both the brands' own sites), Rolex 1,747,900 (a dealer's list).
   {
-    name: 'Tissot PRX, inside and out',
+    name: 'Three watches',
+    title: 'Three watches in 3D, and why each is worth the money',
+    status: 'shipped',
+    tier: 'featured',
+    summary:
+      'Your phone keeps better time than any of these, and people still save up for them. Here is why. The Tissot is the most watch for the money, the Omega went to the Moon, and the Rolex shows the time at home while you’re somewhere else. All three run in 3D. Press the buttons, turn them over, take them apart, and judge for yourself.',
+    role: 'Solo project.',
+    stack: 'Python and Blender for the models and the films, TypeScript and Three.js for the 3D pages',
+    links: [
+      { label: 'Tissot PRX', href: '/projects/tissot-prx' },
+      { label: 'Omega Speedmaster', href: '/projects/omega-speedmaster' },
+      { label: 'Rolex GMT-Master II', href: '/projects/rolex-gmt-master-ii' },
+    ],
+    video: {
+      webm: '/projects/watches/three-watches.webm',
+      mp4: '/projects/watches/three-watches.mp4',
+      poster: '/projects/watches/three-watches-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption:
+        'All three, then what each one does best: the Tissot winds itself, the Omega times you and the Rolex changes time zone. Modelled from photos and public specifications, and not connected to the brands.',
+    },
+    page: {
+      slug: 'watches',
+      lineup: {
+        heading: 'Which one fits you?',
+        intro: 'There are three good reasons to buy a watch, and one of these for each. Start with the one that sounds like you.',
+        others: 'The other two watches',
+        items: [
+          {
+            slug: 'tissot-prx',
+            name: 'Tissot PRX',
+            suits: 'For your first good watch',
+            pitch:
+              'It costs less than a tenth of the other two and still winds itself as you move. The back is glass, so you can watch it work. Take it off on Friday evening and it’s still running on Monday.',
+            tryFirst: 'take it apart, then see it on a wrist.',
+            image: {
+              src: '/projects/watches/tissot-prx.jpg',
+              width: 1080,
+              height: 1080,
+              alt: 'A steel Tissot PRX with a blue dial in a pattern of small squares.',
+            },
+          },
+          {
+            slug: 'omega-speedmaster',
+            name: 'Omega Speedmaster',
+            suits: 'For people who love how things work',
+            pitch:
+              'NASA tried to break it, it kept going, and in 1969 it was on the Moon. Its stopwatch has to connect to wheels that are already turning, without a jolt, at the push of a thumb. From behind you can see it happen.',
+            tryFirst: 'press start, then turn it over while it runs.',
+            image: {
+              src: '/projects/watches/omega-speedmaster.jpg',
+              width: 1080,
+              height: 1080,
+              alt: 'An Omega Speedmaster with a black dial, three small counters and two buttons beside the crown.',
+            },
+          },
+          {
+            slug: 'rolex-gmt-master-ii',
+            name: 'Rolex GMT-Master II',
+            suits: 'For a life in two time zones',
+            pitch:
+              'Land, jump the hour hand, and it shows the time here and at home without losing a second. The ring is one piece of ceramic in two colours, and the finishing goes on behind a steel back where the owner never looks.',
+            tryFirst: 'jump the hour hand past midnight and watch the date.',
+            image: {
+              src: '/projects/watches/rolex-gmt-master-ii.jpg',
+              width: 1080,
+              height: 1080,
+              alt: 'A Rolex GMT-Master II with a black dial, a blue 24-hour hand and a ring that is half blue and half black.',
+            },
+          },
+        ],
+      },
+      targets: {
+        heading: 'The facts, side by side',
+        intro: 'The same questions, put to all three.',
+        table: {
+          head: ['The question', 'Tissot PRX', 'Omega Speedmaster', 'Rolex GMT-Master II'],
+          rows: [
+            ['What does it cost?', 'The least of the three', 'About 11 times the Tissot', 'About 15 times the Tissot'],
+            ['What winds it?', 'Your arm', 'Your fingers, every morning or two', 'Your arm'],
+            ['How long does it run by itself?', '80 hours', '50 hours', 'About 70 hours'],
+            ['How fast does it beat?', '6 times a second', '6 times a second', '8 times a second'],
+            ['How wide is it?', '40 mm', '42 mm', '40 mm'],
+            ['How waterproof is it?', 'To 100 m', 'To 50 m', 'To 100 m'],
+            ['Can the owner see inside?', 'Yes, through the back', 'Yes, through the back', 'No, but you can here'],
+          ],
+          caption: 'Prices compared by list price in Japan, December 2026.',
+        },
+      },
+      details: {
+        heading: 'What the money buys',
+        intro: ['Each watch spends it differently.'],
+        steps: [
+          {
+            heading: 'Every extra trick costs',
+            text: [
+              'A spring and a handful of wheels will tell the time. Everything on top of that is extra. The Tissot has a weight that winds it while you move. The Rolex has one too, plus an hour hand that jumps without disturbing the minutes. The Omega carries a second machine on top of the first: a stopwatch with its own clutch, brake and hammer.',
+            ],
+            figure: {
+              src: '/projects/watches/omega-from-behind.jpg',
+              width: 1600,
+              height: 900,
+              alt: 'The Speedmaster’s movement from behind, with gold wheels, ruby bearings and steel levers. Four parts are labelled: the brake and the hammer on the left, the clutch and the cam on the right.',
+              caption:
+                'The Omega from behind, with the stopwatch running. The cam is in charge: turned one way it closes the clutch and lifts the brake, turned back it frees the hammer.',
+              labels: [
+                { text: 'Brake', x: 43.3, y: 56, side: 'left', lead: 26.8 },
+                { text: 'Hammer', x: 43.9, y: 73, side: 'left', lead: 27.4 },
+                { text: 'Clutch', x: 62.3, y: 60, side: 'right', lead: 21.2 },
+                { text: 'Cam', x: 52.6, y: 81.5, side: 'right', lead: 28.4 },
+              ],
+            },
+          },
+          {
+            heading: 'The details take the time',
+            text: [
+              'The Omega’s balance spring is silicon, so the magnet in your phone can’t upset it. The Rolex ring is fired as one piece in two colours, and the line between them has to come out sharp. The Tissot saves here. Its movement is plain apart from the rotor, and at that price it’s a fair trade.',
+            ],
+            figure: {
+              src: '/projects/watches/rolex-ring.jpg',
+              width: 1600,
+              height: 900,
+              alt: 'A close-up of the ring on the Rolex. Black turns to blue in a straight, sharp line that runs through the number 6.',
+              caption: 'The line on the Rolex ring, right through the 6. Both colours are the same piece of ceramic.',
+            },
+          },
+          {
+            heading: 'A history can’t be copied',
+            text: [
+              'The Speedmaster was on the Moon. The GMT-Master exists because Pan Am asked for a watch with two times on it. People pay for that as well, and for the Rolex they also wait. With the Tissot you pay for the watch alone.',
+            ],
+          },
+          {
+            heading: 'Not sure? Start with the Tissot',
+            text: [
+              'It’s the cheapest way to find out whether you enjoy wearing a machine. If you already know you do, the Omega shows you the most. The Rolex makes sense once your life is split between two places.',
+            ],
+          },
+        ],
+      },
+      learned: [
+        'The first watch took the longest, because everything around it had to be made as well: the metals, the lighting and the 3D page. The other two use all of it, so the time went into what makes them different.',
+        'Small slips only show once the watches stand next to each other. The Tissot’s window said the 21st and the Rolex’s the 28th. That’s fine on two pages and wrong in one picture.',
+      ],
+      skills: [
+        'Explaining a technical product in words a buyer would use',
+        'Modelling three real watches from photos and measurements, with Python in Blender',
+        'Gear trains, a simulated escapement, a stopwatch and a second time zone',
+        'One Three.js viewer for all three, with touch, mouse and keyboard',
+      ],
+      notDone: [
+        'Two more are planned: one you can see through, and one that knows the calendar.',
+        'Small parts inside differ from the real ones. The brands don’t publish everything, and each page says what had to be worked out.',
+      ],
+    },
+  },
+  {
+    name: 'Tissot PRX',
     title: 'A Tissot PRX in 3D that you can turn over and take apart',
     status: 'shipped',
     tier: 'featured',
@@ -216,12 +377,13 @@ export const projects: Project[] = [
       height: 720,
       caption: 'The watch, every part of it, its heartbeat slowed down, the back, and two hands putting it on. Modelled from photos and public specifications, and not connected to Tissot.',
     },
+    partOf: 'watches',
     page: {
       slug: 'tissot-prx',
       viewer: {
         heading: 'Turn it, open it, see it on a wrist',
         intro:
-          'The same watch as in the film. Drag it, zoom in, pull it apart.',
+          'The same watch as in the film. Drag it, zoom in, pull it apart. “Look closer” shows where the money went, and where it was saved.',
         glb: '/projects/tissot-prx/tissot-prx.glb',
         info: '/projects/tissot-prx/tissot-prx.json',
         poster: {
@@ -230,6 +392,7 @@ export const projects: Project[] = [
           height: 810,
           alt: 'The 3D watch on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
         },
+        tour: prxTour,
       },
       details: {
         heading: 'How the watch keeps time',
@@ -280,6 +443,185 @@ export const projects: Project[] = [
       notDone: [
         'The shapes inside follow photos and public specifications, so small parts differ from the real ones.',
         'Where the watch goes over the knuckles, the film cuts to the wrist. The 3D hand can’t fold its thumb flat enough to slip through like a real one.',
+      ],
+    },
+  },
+  {
+    name: 'Omega Speedmaster',
+    title: 'An Omega Speedmaster in 3D, with a stopwatch that runs',
+    status: 'shipped',
+    tier: 'featured',
+    summary: 'This is the watch that went to the Moon. Press the button and the stopwatch starts; turn the watch over and you see the levers that start it. All of it moves the way the real one does, down to the hand that jumps back to zero.',
+    role: 'Solo project.',
+    stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
+    links: [],
+    video: {
+      webm: '/projects/omega-speedmaster/omega-speedmaster.webm',
+      mp4: '/projects/omega-speedmaster/omega-speedmaster.mp4',
+      poster: '/projects/omega-speedmaster/omega-speedmaster-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption: 'Start, stop and reset from the front and from behind, every part of the watch, its heartbeat slowed down, and the lights off. Modelled from photos and public specifications, and not connected to Omega.',
+    },
+    partOf: 'watches',
+    page: {
+      slug: 'omega-speedmaster',
+      viewer: {
+        heading: 'Press the buttons',
+        intro: 'Start the stopwatch, turn the watch over while it runs, slow it down or switch off the lights. “Look closer” takes you to the details that watch people care about.',
+        glb: '/projects/omega-speedmaster/omega-speedmaster.glb',
+        info: '/projects/omega-speedmaster/omega-speedmaster.json',
+        poster: {
+          src: '/projects/omega-speedmaster/on-a-wrist.jpg',
+          width: 1440,
+          height: 810,
+          alt: 'The Speedmaster on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
+        },
+        tour: speedmasterTour,
+      },
+      details: {
+        heading: 'Why people pay so much for it',
+        steps: [
+          {
+            heading: 'It earned its name',
+            text: [
+              'In the 1960s NASA bought chronographs from a few makers and tried to break them with heat, cold, shocks and vacuum. Only the Speedmaster was still working well enough at the end. In 1969 Buzz Aldrin wore his on the Moon.',
+              'A year later an explosion crippled Apollo 13. The crew shut down almost everything to save power and timed an engine burn of 14 seconds with a Speedmaster. It’s still wound by hand every morning or two, like theirs were.',
+            ],
+          },
+          {
+            heading: 'A machine that waits',
+            text: [
+              'The watch runs all the time. The stopwatch doesn’t, so it has to be connected and disconnected while the wheels are turning, by the push of a thumb.',
+            ],
+            table: {
+              head: ['What moves', 'When you press start', 'When you press reset'],
+              rows: [
+                ['The cam', 'Turns a few degrees and holds the levers in their new place', 'Stays where it is'],
+                ['The coupling wheel', 'Drops in between the running wheel and the stopwatch wheel', 'Already lifted out'],
+                ['The brake', 'Lets go of the stopwatch wheel', 'Holds it until the hammer comes'],
+                ['The hammer', 'Is held up, so reset does nothing while it runs', 'Falls on the heart-shaped cams'],
+              ],
+            },
+            after: [
+              'Try it on the watch above: press reset while the hand is running. Nothing happens, because the cam blocks it.',
+            ],
+          },
+          {
+            heading: 'Six beats a second',
+            text: [
+              'The balance swings at 21,600 beats an hour, so the stopwatch hand moves in sixths of a second. Omega doesn’t publish how many teeth the wheels have, so the ones under the bridges are worked out for this model: the seconds hand has to go round in exactly a minute and the beat has to come out right.',
+            ],
+          },
+        ],
+      },
+      learned: [
+        'The escapement was drawn first and simulated second, and the simulation jammed. Omega’s ruby pins don’t sit evenly around the wheel, and that turned out to matter: with an even spacing the wheel either locked or ran away. Moved to one side, it runs for as long as you like.',
+        'In the first version the hands always ran backwards to zero. A real one takes the shorter way, because the hammer pushes the heart towards whichever side is closer. So a hand at 40 seconds goes forwards.',
+        'The bridges and levers were traced from a photo of the open back, on a grid of millimetres. The watch in the photo wasn’t quite in the middle, and 0.2 mm was enough to make wheels miss each other.',
+      ],
+      skills: [
+        'Simulating a co-axial escapement tooth by tooth in Python',
+        'Tracing real parts from photos into exact shapes',
+        'A chronograph with its cam, levers, hammers and heart-shaped cams',
+        'A 3D page with Three.js where the parts answer to buttons, touch and keyboard',
+        'A ticking sound made in the browser, in step with the beat',
+      ],
+      notDone: [
+        'Small parts differ from the real ones, and the wheels hidden under the bridges are this model’s own.',
+        'You can’t set the time or wind it yet. The crown is there, but it doesn’t turn.',
+      ],
+    },
+  },
+  {
+    name: 'Rolex GMT-Master II',
+    title: 'A Rolex GMT-Master II in 3D that knows three time zones',
+    status: 'shipped',
+    tier: 'featured',
+    summary: 'This one was made for people with a life in two places. Click the ring round, jump the hour hand to another country, then take off the steel back to see what owners never get to see.',
+    role: 'Solo project.',
+    stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
+    links: [],
+    video: {
+      webm: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.webm',
+      mp4: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.mp4',
+      poster: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii-poster.jpg',
+      width: 1280,
+      height: 720,
+      caption: 'The ring and the hour hand clicking round, every part of the watch, its heartbeat slowed down, the inside that the steel back hides, and the lights off. Modelled from photos and public specifications, and not connected to Rolex.',
+    },
+    partOf: 'watches',
+    page: {
+      slug: 'rolex-gmt-master-ii',
+      viewer: {
+        heading: 'Fly somewhere',
+        intro: 'Jump the hour hand to where you’ve landed and click the ring to a third place. The times next to the buttons are read from the watch. “Look closer” takes you to the details that watch people care about.',
+        glb: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.glb',
+        info: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.json',
+        poster: {
+          src: '/projects/rolex-gmt-master-ii/on-a-wrist.jpg',
+          width: 1440,
+          height: 810,
+          alt: 'The GMT-Master II with its blue and black ring on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
+        },
+        tour: gmtTour,
+      },
+      details: {
+        heading: 'Why people wait years for one',
+        steps: [
+          {
+            heading: 'A tool for pilots',
+            text: [
+              'In the 1950s jets began to cross the Atlantic faster than people could adjust. Pan Am asked for a watch that shows two times at once, and Rolex added a hand that goes round once a day and a ring with 24 hours on it. That is still the whole idea.',
+              'Collectors give the colours nicknames. Blue and black is “Batman”.',
+            ],
+          },
+          {
+            heading: 'Reading it',
+            text: [
+              'Three places, one glance. Only the hour hand and the ring ever need touching.',
+            ],
+            table: {
+              head: ['You want', 'You do', 'You read'],
+              rows: [
+                ['The time where you are', 'Jump the hour hand when you land', 'The white hands'],
+                ['The time at home', 'Nothing', 'The blue hand on the ring, triangle at 12'],
+                ['The time in a third place', 'Click the ring by the difference in hours', 'The blue hand on the turned ring'],
+              ],
+            },
+          },
+          {
+            heading: 'Wheels that add up',
+            text: [
+              'The seconds hand here moves eight times a second. A hobby watchmaker has photographed the real wheels and counted their teeth, and this model uses those counts. Multiplied together they give exactly one minute, one hour and 28,800 beats, which is a good sign that the counting was right.',
+            ],
+            table: {
+              head: ['Wheel', 'Teeth', 'One full turn'],
+              rows: [
+                ['Barrel', '98', '7 hours'],
+                ['Second wheel', '80', '1 hour'],
+                ['Third wheel', '99', '9 minutes'],
+                ['Fourth wheel, which carries the seconds hand', '120', '1 minute'],
+                ['Escape wheel', '20', '5 seconds'],
+              ],
+            },
+          },
+        ],
+      },
+      learned: [
+        'The triangle on the ring first came out as an arrowhead. The ring slopes, the triangle was flat, and half of it had sunk into the ceramic. Every mark now follows the slope.',
+        'A click has a feel, and it can be drawn. A ring that just turns and stops looks dead. The spring falls into its notch, goes a little too far and comes back, all within about a seventh of a second.',
+        'The date has to follow the hour hand and not the clock. Jump back over midnight and it’s yesterday again, on the real watch and on this one.',
+      ],
+      skills: [
+        'Modelling from photos and measurements, with Python in Blender',
+        'Two time displays on one gear train, with a jumping hour hand and a date',
+        'Rendering gloss black, ceramic, white gold and a magnifying lens',
+        'A 3D page with Three.js where the parts answer to buttons, touch and keyboard',
+      ],
+      notDone: [
+        'Small parts differ from the real ones. Rolex shows little of the inside, so the parts under the dial follow the usual way to build such a watch.',
+        'You can’t set the minutes or wind it yet, and the clasp doesn’t open.',
       ],
     },
   },
@@ -999,184 +1341,6 @@ export const projects: Project[] = [
         // README.md, "What is missing".
         'Nikaime isn’t open yet. A test copy runs behind a login with demo listings, and nobody outside has used it. The search in real shops is written but has only met a pretend shop so far, because it needs an ID from the shop first.',
         'No Japanese reader has checked the word list, and nobody has tried the site on a real iPhone or Android phone. It sends no messages either: to see whether a seller said yes, you have to open the site.',
-      ],
-    },
-  },
-  // Facts for both watches: docs/facts.md in the watches repository.
-  {
-    name: 'Omega Speedmaster',
-    title: 'An Omega Speedmaster in 3D, with a stopwatch that runs',
-    status: 'shipped',
-    tier: 'featured',
-    summary: 'This is the watch that went to the Moon. Press the button and the stopwatch starts; turn the watch over and you see the levers that start it. All of it moves the way the real one does, down to the hand that jumps back to zero.',
-    role: 'Solo project.',
-    stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
-    links: [],
-    video: {
-      webm: '/projects/omega-speedmaster/omega-speedmaster.webm',
-      mp4: '/projects/omega-speedmaster/omega-speedmaster.mp4',
-      poster: '/projects/omega-speedmaster/omega-speedmaster-poster.jpg',
-      width: 1280,
-      height: 720,
-      caption: 'Start, stop and reset from the front and from behind, every part of the watch, its heartbeat slowed down, and the lights off. Modelled from photos and public specifications, and not connected to Omega.',
-    },
-    page: {
-      slug: 'omega-speedmaster',
-      viewer: {
-        heading: 'Press the buttons',
-        intro: 'Start the stopwatch, turn the watch over while it runs, slow it down or switch off the lights. “Look closer” takes you to the details that watch people care about.',
-        glb: '/projects/omega-speedmaster/omega-speedmaster.glb',
-        info: '/projects/omega-speedmaster/omega-speedmaster.json',
-        poster: {
-          src: '/projects/omega-speedmaster/on-a-wrist.jpg',
-          width: 1440,
-          height: 810,
-          alt: 'The Speedmaster on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
-        },
-        tour: speedmasterTour,
-      },
-      details: {
-        heading: 'Why people pay so much for it',
-        steps: [
-          {
-            heading: 'It earned its name',
-            text: [
-              'In the 1960s NASA bought chronographs from a few makers and tried to break them with heat, cold, shocks and vacuum. Only the Speedmaster was still working well enough at the end. In 1969 Buzz Aldrin wore his on the Moon.',
-              'A year later an explosion crippled Apollo 13. The crew shut down almost everything to save power and timed an engine burn of 14 seconds with a Speedmaster. It’s still wound by hand every morning or two, like theirs were.',
-            ],
-          },
-          {
-            heading: 'A machine that waits',
-            text: [
-              'The watch runs all the time. The stopwatch doesn’t, so it has to be connected and disconnected while the wheels are turning, by the push of a thumb.',
-            ],
-            table: {
-              head: ['What moves', 'When you press start', 'When you press reset'],
-              rows: [
-                ['The cam', 'Turns a few degrees and holds the levers in their new place', 'Stays where it is'],
-                ['The coupling wheel', 'Drops in between the running wheel and the stopwatch wheel', 'Already lifted out'],
-                ['The brake', 'Lets go of the stopwatch wheel', 'Holds it until the hammer comes'],
-                ['The hammer', 'Is held up, so reset does nothing while it runs', 'Falls on the heart-shaped cams'],
-              ],
-            },
-            after: [
-              'Try it on the watch above: press reset while the hand is running. Nothing happens, because the cam blocks it.',
-            ],
-          },
-          {
-            heading: 'Six beats a second',
-            text: [
-              'The balance swings at 21,600 beats an hour, so the stopwatch hand moves in sixths of a second. Omega doesn’t publish how many teeth the wheels have, so the ones under the bridges are worked out for this model: the seconds hand has to go round in exactly a minute and the beat has to come out right.',
-            ],
-          },
-        ],
-      },
-      learned: [
-        'The escapement was drawn first and simulated second, and the simulation jammed. Omega’s ruby pins don’t sit evenly around the wheel, and that turned out to matter: with an even spacing the wheel either locked or ran away. Moved to one side, it runs for as long as you like.',
-        'In the first version the hands always ran backwards to zero. A real one takes the shorter way, because the hammer pushes the heart towards whichever side is closer. So a hand at 40 seconds goes forwards.',
-        'The bridges and levers were traced from a photo of the open back, on a grid of millimetres. The watch in the photo wasn’t quite in the middle, and 0.2 mm was enough to make wheels miss each other.',
-      ],
-      skills: [
-        'Simulating a co-axial escapement tooth by tooth in Python',
-        'Tracing real parts from photos into exact shapes',
-        'A chronograph with its cam, levers, hammers and heart-shaped cams',
-        'A 3D page with Three.js where the parts answer to buttons, touch and keyboard',
-        'A ticking sound made in the browser, in step with the beat',
-      ],
-      notDone: [
-        'Small parts differ from the real ones, and the wheels hidden under the bridges are this model’s own.',
-        'You can’t set the time or wind it yet. The crown is there, but it doesn’t turn.',
-      ],
-    },
-  },
-  {
-    name: 'Rolex GMT-Master II',
-    title: 'A Rolex GMT-Master II in 3D that knows three time zones',
-    status: 'shipped',
-    tier: 'featured',
-    summary: 'This one was made for people with a life in two places. Click the ring round, jump the hour hand to another country, then take off the steel back to see what owners never get to see.',
-    role: 'Solo project.',
-    stack: 'Python and Blender for the model and the film, TypeScript and Three.js for the 3D page',
-    links: [],
-    video: {
-      webm: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.webm',
-      mp4: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.mp4',
-      poster: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii-poster.jpg',
-      width: 1280,
-      height: 720,
-      caption: 'The ring and the hour hand clicking round, every part of the watch, its heartbeat slowed down, the inside that the steel back hides, and the lights off. Modelled from photos and public specifications, and not connected to Rolex.',
-    },
-    page: {
-      slug: 'rolex-gmt-master-ii',
-      viewer: {
-        heading: 'Fly somewhere',
-        intro: 'Jump the hour hand to where you’ve landed and click the ring to a third place. The times next to the buttons are read from the watch. “Look closer” takes you to the details that watch people care about.',
-        glb: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.glb',
-        info: '/projects/rolex-gmt-master-ii/rolex-gmt-master-ii.json',
-        poster: {
-          src: '/projects/rolex-gmt-master-ii/on-a-wrist.jpg',
-          width: 1440,
-          height: 810,
-          alt: 'The GMT-Master II with its blue and black ring on a left wrist, with a white shirt cuff and a dark jacket sleeve.',
-        },
-        tour: gmtTour,
-      },
-      details: {
-        heading: 'Why people wait years for one',
-        steps: [
-          {
-            heading: 'A tool for pilots',
-            text: [
-              'In the 1950s jets began to cross the Atlantic faster than people could adjust. Pan Am asked for a watch that shows two times at once, and Rolex added a hand that goes round once a day and a ring with 24 hours on it. That is still the whole idea.',
-              'Collectors give the colours nicknames. Blue and black is “Batman”.',
-            ],
-          },
-          {
-            heading: 'Reading it',
-            text: [
-              'Three places, one glance. Only the hour hand and the ring ever need touching.',
-            ],
-            table: {
-              head: ['You want', 'You do', 'You read'],
-              rows: [
-                ['The time where you are', 'Jump the hour hand when you land', 'The white hands'],
-                ['The time at home', 'Nothing', 'The blue hand on the ring, triangle at 12'],
-                ['The time in a third place', 'Click the ring by the difference in hours', 'The blue hand on the turned ring'],
-              ],
-            },
-          },
-          {
-            heading: 'Wheels that add up',
-            text: [
-              'The seconds hand here moves eight times a second. A hobby watchmaker has photographed the real wheels and counted their teeth, and this model uses those counts. Multiplied together they give exactly one minute, one hour and 28,800 beats, which is a good sign that the counting was right.',
-            ],
-            table: {
-              head: ['Wheel', 'Teeth', 'One full turn'],
-              rows: [
-                ['Barrel', '98', '7 hours'],
-                ['Second wheel', '80', '1 hour'],
-                ['Third wheel', '99', '9 minutes'],
-                ['Fourth wheel, which carries the seconds hand', '120', '1 minute'],
-                ['Escape wheel', '20', '5 seconds'],
-              ],
-            },
-          },
-        ],
-      },
-      learned: [
-        'The triangle on the ring first came out as an arrowhead. The ring slopes, the triangle was flat, and half of it had sunk into the ceramic. Every mark now follows the slope.',
-        'A click has a feel, and it can be drawn. A ring that just turns and stops looks dead. The spring falls into its notch, goes a little too far and comes back, all within about a seventh of a second.',
-        'The date has to follow the hour hand and not the clock. Jump back over midnight and it’s yesterday again, on the real watch and on this one.',
-      ],
-      skills: [
-        'Modelling from photos and measurements, with Python in Blender',
-        'Two time displays on one gear train, with a jumping hour hand and a date',
-        'Rendering gloss black, ceramic, white gold and a magnifying lens',
-        'A 3D page with Three.js where the parts answer to buttons, touch and keyboard',
-      ],
-      notDone: [
-        'Small parts differ from the real ones. Rolex shows little of the inside, so the parts under the dial follow the usual way to build such a watch.',
-        'You can’t set the minutes or wind it yet, and the clasp doesn’t open.',
       ],
     },
   },

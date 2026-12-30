@@ -147,6 +147,20 @@ export interface WatchTourStop extends WatchStop {
   text: string;
 }
 
+/** One card of a line-up, for a page that gathers other project pages. */
+export interface LineupItem {
+  /** The page it opens. */
+  slug: string;
+  name: string;
+  /** Who it suits, in a few words. */
+  suits: string;
+  /** The case for it, in two or three sentences. */
+  pitch: string;
+  /** The first thing to do on its page. */
+  tryFirst: string;
+  image: ProjectImage;
+}
+
 /**
  * A project's own page, at /projects/<slug>. Sections follow the MIT
  * Communication Lab's portfolio guide, top to bottom: the outcome (the
@@ -160,6 +174,18 @@ export interface ProjectPage {
    * `image`. For projects without a clip.
    */
   images?: Figure[];
+  /**
+   * For a page that gathers others: a card for each, right after the clip.
+   * Those projects name this page in `partOf`. On such a page the details
+   * come before the lessons.
+   */
+  lineup?: {
+    heading: string;
+    intro: string;
+    items: LineupItem[];
+    /** On each gathered page, the heading over the links to the others. */
+    others: string;
+  };
   /** A 3D model the reader can turn and take apart, shown before the lessons. */
   viewer?: {
     heading: string;
@@ -232,6 +258,12 @@ export interface Project {
   users?: string;
   /** Rendered as "Paper: …", e.g. "Title, MJAA 2026". */
   paper?: string;
+  /**
+   * The slug of the page that gathers this project with others. It keeps its
+   * own page, but the home page and the lists of projects show only the
+   * gathering one.
+   */
+  partOf?: string;
   /** The project's own page. Projects with one link to it from the home page. Not for `planned` ones. */
   page?: ProjectPage;
 }

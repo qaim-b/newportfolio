@@ -20,16 +20,20 @@ export default function ProjectTable({ table }: { table: DataTable }) {
       ) : null}
       <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group">
         <tr role="row" className="border-b border-ink/40">
-          {table.head.map((cell, i) => (
-            <th
-              key={i}
-              role="columnheader"
-              scope="col"
-              className="pb-2 pr-5 align-bottom font-semibold text-navy last:pr-0"
-            >
-              {cell}
-            </th>
-          ))}
+          {table.head.map((cell, i) =>
+            cell ? (
+              <th
+                key={i}
+                role="columnheader"
+                scope="col"
+                className="pb-2 pr-5 align-bottom font-semibold text-navy last:pr-0"
+              >
+                {cell}
+              </th>
+            ) : (
+              <td key={i} role="cell" />
+            ),
+          )}
         </tr>
       </thead>
       <tbody role="rowgroup" className="block sm:table-row-group">

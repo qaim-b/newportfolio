@@ -8,6 +8,56 @@ import type { WatchTourStop } from './types';
  * Sources for the facts: docs/facts.md in the watches repository.
  */
 
+/** What sits over the Tissot's wheels, seen from behind. */
+const prxCovers = ['case back', 'rotor', 'winding bridge', 'winding wheel 1', 'winding wheel 2', 'winding wheel 3', 'ratchet', 'crown wheel', 'train bridge', 'balance cock'];
+
+export const prxTour: WatchTourStop[] = [
+  {
+    heading: 'Case and bracelet in one line',
+    text: 'The bracelet doesn’t hang from the case, it grows out of it. The flat links start where the case ends and get narrower on the way down. The top is brushed and the edge is polished, so a thin bright line runs along the watch when you turn it.',
+    at: [4, -19, -4],
+    size: 19,
+    turn: 22,
+    tilt: -57,
+  },
+  {
+    heading: 'A dial made of squares',
+    text: 'The pattern is stamped into the metal as a grid of small squares, and each one catches the light a little differently. Turn the watch slowly and the blue goes from nearly black to bright.',
+    at: [3, -2, -1.5],
+    size: 8,
+    turn: 16,
+    tilt: -20,
+  },
+  {
+    heading: 'Six beats instead of eight',
+    text: 'The movement this one was developed from beats eight times a second. Tissot’s beats six, which is part of how one winding lasts for 80 hours. Take it off on Friday evening and it’s still going on Monday. Here the balance swings twelve times slower than real.',
+    at: [0.6, 6.4, 3],
+    size: 7,
+    turn: 172,
+    tilt: -11,
+    hide: prxCovers,
+    run: ['slow'],
+  },
+  {
+    heading: 'Where Tissot saved money',
+    text: 'The wheel that ticks and the lever that stops it are a light polymer. Most watches use steel here, and purists do complain. It helps to keep the price down, and a light wheel is easy to start and stop six times a second.',
+    at: [-2.2, 2.8, 1.8],
+    size: 4.4,
+    turn: 172,
+    tilt: -10,
+    hide: [...prxCovers, 'balance', 'lever bridge'],
+    run: ['slow'],
+  },
+  {
+    heading: 'Your arm does the winding',
+    text: 'This half-circle of metal has all its weight on one side, so it swings whenever your arm moves. Small wheels under it pass that on to the spring. The real watch has a sapphire window here, so its owner sees the same.',
+    at: [0, 0, 5],
+    size: 16,
+    turn: 172,
+    tilt: -5,
+  },
+];
+
 export const speedmasterTour: WatchTourStop[] = [
   {
     heading: 'A stopwatch on top of a watch',

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { projects } from '@/content/site';
 import type { Project, ProjectVideo as Video } from '@/content/types';
-import { entryLinks, factLine, hasPage, projectPath } from '@/lib/projects';
+import { entryLinks, factLine, hasPage, isListed, projectPath } from '@/lib/projects';
 import BuildingNow from './BuildingNow';
 import News from './News';
 import ProjectLinks from './ProjectLinks';
@@ -40,14 +40,18 @@ function ProjectDetails({ project }: { project: Project }) {
   );
 }
 
-/** A project with a demo clip: its title, the clip across the page, then the text. */
+/**
+ * A project with a demo clip: its title, the clip across the page, then the
+ * text. The clip of a gathering page opens that page.
+ */
 function VideoProject({ project, video, n }: { project: Project; video: Video; n: number }) {
+  const clip = hasPage(project) && project.page.lineup ? { ...video, href: projectPath(project) } : video;
   return (
     <article className="flex flex-col gap-4">
       <div className="max-w-measure">
         <ProjectTitle project={project} n={n} />
       </div>
-      <ProjectVideo video={video} />
+      <ProjectVideo video={clip} />
       <div className="flex min-w-0 max-w-measure flex-col gap-2 pt-1">
         <ProjectDetails project={project} />
       </div>
@@ -94,7 +98,7 @@ function SmallerProject({ project }: { project: Project }) {
 }
 
 export default function Projects() {
-  const shipped = projects.filter((p) => p.status === 'shipped');
+  const shipped = projects.filter((p) => p.status === 'shipped' && isListed(p));
   const featured = shipped.filter((p) => p.tier === 'featured');
   const smaller = shipped.filter((p) => p.tier === 'smaller');
 

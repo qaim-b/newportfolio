@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import EntryPictures from '@/components/EntryPictures';
+import Lineup from '@/components/Lineup';
 import ProjectFigure from '@/components/ProjectFigure';
 import ProjectLinks from '@/components/ProjectLinks';
 import ProjectTable from '@/components/ProjectTable';
@@ -10,7 +11,7 @@ import Section from '@/components/Section';
 import WatchViewer from '@/components/WatchViewer';
 import { site } from '@/content/site';
 import type { ProjectStep } from '@/content/types';
-import { factLine, findProject, projectPath, projectsWithPages } from '@/lib/projects';
+import { factLine, findProject, gathering, isListed, projectPath, projectsWithPages } from '@/lib/projects';
 
 export const dynamicParams = false;
 
@@ -97,12 +98,27 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const { page } = project;
   const clip = project.video;
   const facts = factLine(project);
-  const others = projectsWithPages().filter((p) => p !== project);
+  const group = gathering(project);
+  const others = projectsWithPages().filter((p) => p !== project && p !== group?.page && isListed(p));
   // The home-page section the project is listed in.
   const listedIn =
     project.status === 'shipped'
       ? { label: 'Projects', href: '/#projects' }
       : { label: 'Building now', href: '/#building-now' };
+
+  const details = page.details ? (
+    <Section id="details" title={page.details.heading}>
+      <div className="flex flex-col gap-12">
+        {page.details.intro || page.details.list ? (
+          <div className="flex max-w-measure flex-col gap-4">
+            {page.details.intro ? <Paragraphs text={page.details.intro} /> : null}
+            {page.details.list ? <Bullets items={page.details.list} /> : null}
+          </div>
+        ) : null}
+        {page.details.steps?.map((step) => <Step key={step.heading} step={step} />)}
+      </div>
+    </Section>
+  ) : null;
 
   return (
     <article>
@@ -111,6 +127,12 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <a href="/">{site.title}</a>
           {' / '}
           <a href={listedIn.href}>{listedIn.label}</a>
+          {group ? (
+            <>
+              {' / '}
+              <a href={projectPath(group.page)}>{group.page.name}</a>
+            </>
+          ) : null}
         </p>
         <h1 className="max-w-[860px] font-display text-[clamp(28px,3.6vw,38px)] font-bold leading-[1.18] tracking-[-0.015em] text-navy">
           {project.title ?? project.name}
@@ -162,6 +184,15 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </div>
       ) : null}
 
+      {page.lineup ? (
+        <Section id="lineup" title={page.lineup.heading}>
+          <div className="flex flex-col gap-7">
+            <p className="max-w-measure">{page.lineup.intro}</p>
+            <Lineup items={page.lineup.items} />
+          </div>
+        </Section>
+      ) : null}
+
       {page.targets ? (
         <Section id="results" title={page.targets.heading ?? 'Results against the targets'}>
           <div className="flex flex-col gap-5">
@@ -186,6 +217,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </Section>
       ) : null}
 
+      {page.lineup ? details : null}
+
       <Section id="learned" title={page.learned ? 'Lessons' : 'Skills used'}>
         <div className="flex max-w-measure flex-col gap-4">
           {page.learned ? <Paragraphs text={page.learned} /> : null}
@@ -204,19 +237,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         </Section>
       ) : null}
 
-      {page.details ? (
-        <Section id="details" title={page.details.heading}>
-          <div className="flex flex-col gap-12">
-            {page.details.intro || page.details.list ? (
-              <div className="flex max-w-measure flex-col gap-4">
-                {page.details.intro ? <Paragraphs text={page.details.intro} /> : null}
-                {page.details.list ? <Bullets items={page.details.list} /> : null}
-              </div>
-            ) : null}
-            {page.details.steps?.map((step) => <Step key={step.heading} step={step} />)}
-          </div>
-        </Section>
-      ) : null}
+      {page.lineup ? null : details}
 
       {page.extensions?.map((extension) => (
         <Section key={extension.id} id={extension.id} title={extension.heading}>
@@ -237,6 +258,23 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <div className="flex max-w-measure flex-col gap-4">
             <Paragraphs text={page.notDone} />
           </div>
+        </Section>
+      ) : null}
+
+      {group ? (
+        <Section id="group" title={group.page.page.lineup?.others ?? group.page.name}>
+          <ul role="list" className="flex max-w-measure flex-col gap-2">
+            {group.items
+              .filter((p) => p !== project)
+              .map((p) => (
+                <li key={p.page.slug}>
+                  <a href={projectPath(p)}>{p.title ?? p.name}</a>
+                </li>
+              ))}
+            <li>
+              <a href={projectPath(group.page)}>All of them, side by side</a>
+            </li>
+          </ul>
         </Section>
       ) : null}
 

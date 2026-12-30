@@ -3,6 +3,8 @@ import type { Figure, FigureLabel } from '@/content/types';
 
 /** White halo so a label reads on any part of the picture. */
 const halo = '0 0 2px #fff, 0 0 3px #fff, 0 0 5px #fff';
+/** The same for the leader line, so it shows on dark and shiny parts too. */
+const lineHalo = '0 0 0 1px rgba(255, 255, 255, 0.75)';
 
 /**
  * A label and its leader line. The line runs from the labelled point to the
@@ -16,7 +18,7 @@ function Label({ label }: { label: FigureLabel }) {
     <div aria-hidden="true" className="hidden sm:block">
       <span
         className="pointer-events-none absolute h-px bg-navy"
-        style={{ left: `${left}%`, top: `${label.y}%`, width: `${label.lead}%` }}
+        style={{ left: `${left}%`, top: `${label.y}%`, width: `${label.lead}%`, boxShadow: lineHalo }}
       />
       <span
         className="pointer-events-none absolute whitespace-nowrap text-sm font-semibold leading-none text-navy"
