@@ -1,3 +1,4 @@
+import type { WatchStop } from '@/components/watchScene';
 /**
  * Types for everything the page says. Components only read these shapes;
  * the words themselves live in `content/site.ts`.
@@ -140,6 +141,12 @@ export interface ProjectExtension {
   parts: ProjectStep[];
 }
 
+export interface WatchTourStop extends WatchStop {
+  heading: string;
+  /** Two or three sentences: what the reader sees, and why it matters. */
+  text: string;
+}
+
 /**
  * A project's own page, at /projects/<slug>. Sections follow the MIT
  * Communication Lab's portfolio guide, top to bottom: the outcome (the
@@ -162,6 +169,8 @@ export interface ProjectPage {
     info: string;
     /** A still, shown until the reader opens the model. */
     poster: ProjectImage;
+    /** A tour of the details, one close-up at a time. */
+    tour?: WatchTourStop[];
   };
   /** Results against the targets set at the start. */
   targets?: {

@@ -179,6 +179,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
               glb={page.viewer.glb}
               info={page.viewer.info}
               poster={page.viewer.poster}
+              tour={page.viewer.tour}
               title={project.name}
             />
           </div>
